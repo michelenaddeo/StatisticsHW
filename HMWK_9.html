@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HMWK — Poisson process; Parabola regression and R²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f1e7;--fg:#1e2230;--mut:#625f57;--card:#fffcf5;--bd:#e4dccb;--ac:#0b6b6b;--ac2:#c27a0e;--hi:#b5391c;--btn:#fff;--soft:rgba(11,107,107,.08);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+:root[data-theme="dark"]{--bg:#13161d;--fg:#ece7da;--mut:#a29d90;--card:#1a1e27;--bd:#2f3440;--ac:#4fc0b8;--ac2:#e0a24a;--hi:#ff8f6b;--btn:#0d1a1a;--soft:rgba(79,192,184,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161d;--fg:#ece7da;--mut:#a29d90;--card:#1a1e27;--bd:#2f3440;--ac:#4fc0b8;--ac2:#e0a24a;--hi:#ff8f6b;--btn:#0d1a1a;--soft:rgba(79,192,184,.12)}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 14px 70px}
+.hero{border-left:6px solid var(--ac);padding:4px 0 6px 20px;margin:14px 0 22px}
+.hero h1{margin:4px 0 8px;font:700 2rem/1.18 var(--serif);letter-spacing:-.01em}.hero p{margin:0;color:var(--mut);max-width:64ch}
+.hero .badge{display:block;color:var(--ac);font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h2{font:700 1.3rem/1.25 var(--serif);margin:0 0 6px;display:flex;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--bd)}h2 i{font:italic 700 1.5rem var(--serif);color:var(--ac2);flex:none;min-width:1.1em}
+h3{font-size:.95rem;margin:14px 0 4px}
+p,li{max-width:72ch}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:18px;margin:14px 0;box-shadow:0 1px 0 var(--bd)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.col{flex:1;min-width:250px}
+label{font-size:.85rem;color:var(--mut)}input,select,textarea,button{font:inherit;padding:7px 11px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--fg)}
+input[type=range]{padding:0;accent-color:var(--ac)}input[type=number]{width:74px}textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:.85rem}
+button{cursor:pointer;background:var(--ac);color:var(--btn);border:0;transition:transform .1s}button:active{transform:scale(.96)}button.sec{background:var(--soft);color:var(--ac);font-weight:600}
+button.on{background:var(--ac);color:var(--btn)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+code,.mono{font-family:var(--mono);font-size:.84em}code{background:var(--soft);padding:1px 6px;border-radius:5px}
+.mono{word-break:break-all}svg{max-width:100%;height:auto}
+.hist{display:flex;align-items:flex-end;gap:3px;height:90px;border-bottom:1px solid var(--mut);margin-top:6px}
+.hist div{flex:1;background:var(--ac);min-width:6px;border-radius:3px 3px 0 0}
+.lbl{display:flex;gap:3px;font-size:.62rem;color:var(--mut)}.lbl span{flex:1;text-align:center;min-width:6px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.stat div{background:var(--soft);border-radius:10px;padding:10px}.stat b{display:block;font:700 1.35rem var(--serif);color:var(--ac)}.stat span{font-size:.78rem;color:var(--mut)}
+.pill{display:inline-block;font-size:.72rem;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--ac);font-weight:600}
+.bit{display:inline-block;width:1.3em;text-align:center;border-radius:4px;font-family:var(--mono)}.bit.d{background:var(--hi);color:#fff}
+.out{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0}
+@media print{body{background:#fff}.card{break-inside:avoid;box-shadow:none}button{display:none}}
+
+
+:root{--c1:#7c3aed;--c2:#06b6d4;--c3:#f97316;--c4:#ec4899;--c5:#22c55e}
+[hidden]{display:none!important}
+.hero{border:0;border-radius:18px;padding:26px 24px;background:linear-gradient(120deg,#6d28d9,#db2777,#f59e0b,#06b6d4,#6d28d9);background-size:300% 300%;animation:shift 14s ease infinite;box-shadow:0 14px 34px -14px #7c3aed;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14);animation:float 9s ease-in-out infinite}.hero:before{width:150px;height:150px;right:-30px;top:-40px}.hero:after{width:90px;height:90px;right:120px;bottom:-30px;animation-delay:-4s}
+.hero h1,.hero p{color:#fff;position:relative}.hero p{opacity:.93}.hero .badge{display:inline-block;color:#fff;background:rgba(255,255,255,.22);padding:2px 12px;border-radius:99px;position:relative}
+@keyframes shift{50%{background-position:100% 50%}}@keyframes float{50%{transform:translate(-14px,16px)}}
+.card{border-top:4px solid var(--cc,var(--bd));border-radius:10px;animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+h2 i{color:var(--cc,var(--ac2))}
+button{background:linear-gradient(135deg,var(--c1),var(--c4));color:#fff;transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px var(--c1)}button.sec{background:var(--soft);color:var(--c1)}
+a{color:var(--c1);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.nav a{background:var(--soft);padding:4px 14px;border-radius:99px;font-size:.88rem}.nav a.cur{background:linear-gradient(135deg,var(--c1),var(--c4));color:#fff}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.tile{display:block;border-radius:16px;padding:22px;color:#fff!important;text-decoration:none!important;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 26px -14px var(--a);transition:transform .25s,box-shadow .25s;animation:rise .7s both}
+.tile:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 20px 34px -16px var(--a)}.tile b{display:block;font:800 1.5rem/1.2 var(--serif);margin:6px 0}.tile span{opacity:.92;font-size:.95rem}.tile em{font-style:normal;display:inline-block;margin-top:12px;background:rgba(255,255,255,.25);padding:3px 14px;border-radius:99px;font-weight:700}
+td.h{text-align:center;font-variant-numeric:tabular-nums}.mono,td.mono{font-variant-numeric:tabular-nums}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.take div{border-left:5px solid var(--tc);background:var(--soft);border-radius:8px;padding:10px 12px;font-size:.92rem}.take b{color:var(--tc)}
+.step{border-left:5px solid var(--tc);background:var(--soft);border-radius:8px;padding:10px 14px;margin:10px 0}.step b{color:var(--tc)}.f{font-family:var(--mono);font-size:.95rem;margin:6px 0;line-height:1.7}
+pre{background:#14161f;color:#e8eaf3;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:.85rem;line-height:1.55}pre .hl{background:rgba(236,72,153,.28);display:inline-block;width:100%;border-radius:3px}pre .cm{color:#8b93b0}
+.h2{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--mut);margin-top:6px}.h2>div{flex:1;border-radius:3px 3px 0 0;transition:height .8s cubic-bezier(.2,.8,.2,1);min-width:3px}
+.mk{position:absolute;top:0;bottom:0;border-left:2px solid;pointer-events:none}.mk.d{border-left-style:dashed}
+.lg span{display:inline-block;margin-right:14px;font-size:.82rem}.lg i{display:inline-block;width:16px;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.ok{color:var(--c5);font-weight:700}.bad{color:var(--c3);font-weight:700}
+svg text{font-family:var(--mono);font-size:9px;fill:var(--mut)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.pt{opacity:0;animation:fade .5s 1.6s forwards}@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.pt{opacity:1}}
+.hero.big{padding:40px 28px 34px;min-height:230px}.hero.big h1{font-size:2.1rem;max-width:16ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative}.chips span{background:rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:3px 14px;font-size:.85rem;font-weight:600}
+#hd .dot{position:absolute;bottom:-30px;left:var(--x);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;font:700 .8rem var(--mono);animation:rise2 8s linear infinite;animation-delay:var(--d)}
+@keyframes rise2{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-300px) scale(1.1);opacity:0}}
+.tile .k{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:700}.tile .pv{background:rgba(255,255,255,.16);border-radius:12px;padding:10px;margin:14px 0 8px;height:96px;display:flex;align-items:flex-end;gap:3px}
+.tile .pv svg{width:100%;height:100%}.tile .pv i{flex:1;background:rgba(255,255,255,.88);border-radius:3px 3px 0 0;transform-origin:bottom;animation:pulse 2.2s ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes pulse{from{transform:scaleY(.82)}to{transform:scaleY(1)}}
+.loop{stroke-dasharray:1;stroke-dashoffset:1;animation:drawloop 4.5s ease-in-out infinite}@keyframes drawloop{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags u{text-decoration:none;font-size:.75rem;background:rgba(0,0,0,.18);border-radius:99px;padding:1px 10px}
+.flow2{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow2>div{flex:1 1 180px;border-top:5px solid var(--tc);background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.flow2 i{font:800 1.3rem var(--serif);font-style:normal;color:var(--tc)}.flow2 span{font-size:.88rem;color:var(--mut)}.flow2>em{align-self:center;font-style:normal;font-size:1.4rem;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.loop{stroke-dashoffset:0}#hd{display:none}}
+.hero{animation:none;background:linear-gradient(120deg,#6d28d9,#db2777 55%,#f59e0b);box-shadow:none}.hero:before,.hero:after{display:none}
+.hero.big{padding:28px 26px;min-height:0}.hero.big h1{font-size:1.9rem;max-width:none}
+.card,.tile{animation:none}.tile:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px var(--a)}.tile .pv i{animation:none}.loop{animation:none;stroke-dashoffset:0}
+
+.worse{color:#dc2626;font-weight:700}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}.cap{font-size:.88rem;color:var(--mut);margin:4px 0 0}
+textarea{min-height:100px}select,input[type=range],input[type=number]{max-width:100%}
+.nav a{white-space:nowrap}.home .tile .pv{height:80px}
+
+/* ---- visual refinement ---- */
+:root{--bg:#f7f5ef;--card:#fffefb;--bd:#e7e2d6;--fg:#1c2030;--mut:#666a7a;--soft:rgba(109,90,230,.075);--c1:#6d5ae6;--c2:#0ea5a0;--c3:#f08a24;--c4:#e2457a;--c5:#2ea36b;--serif:"Fraunces",Charter,Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151e;--card:#1a1d29;--bd:#2b2f40;--fg:#ecebe4;--mut:#a3a6b5;--soft:rgba(140,125,255,.12)}}
+body{font-family:var(--sans);background:radial-gradient(900px 420px at 8% -8%,rgba(109,90,230,.13),transparent 70%),radial-gradient(800px 380px at 100% 0,rgba(14,165,160,.12),transparent 70%),var(--bg);background-attachment:fixed}
+main{max-width:960px}
+#topnav{position:sticky;top:0;z-index:20;margin:0 -14px 16px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);flex-wrap:nowrap;overflow-x:auto}
+.nav a{border:1px solid var(--bd);background:var(--card);font-weight:500;font-size:.85rem;padding:5px 14px;color:var(--fg)}.nav a:hover{text-decoration:none;border-color:var(--c1)}
+.nav a.cur{background:linear-gradient(135deg,var(--c1),var(--c4));border-color:transparent;color:#fff}
+.hero{background:linear-gradient(130deg,var(--g1,#4f46e5),var(--g2,#db2777));border-radius:22px;padding:34px 30px;box-shadow:0 22px 40px -26px var(--g1,#4f46e5);position:relative;overflow:hidden;animation:none}
+.hero:before{display:block;content:"";position:absolute;width:260px;height:260px;right:-60px;top:-90px;border-radius:50%;background:rgba(255,255,255,.12);animation:none}
+.hero:after{display:block;content:"";position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(rgba(255,255,255,.28) 1.2px,transparent 1.2px);background-size:22px 22px;opacity:.45;-webkit-mask-image:linear-gradient(115deg,transparent 40%,#000);mask-image:linear-gradient(115deg,transparent 40%,#000);animation:none;width:auto;height:auto;right:0;bottom:0;top:0;left:0}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:2.25rem;line-height:1.15;letter-spacing:-.01em;max-width:none}.hero p{font-size:1rem;opacity:.95}.hero .badge{letter-spacing:.12em;font-size:.72rem;text-transform:uppercase;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--cc,var(--c1));border-top:1px solid var(--bd);border-radius:16px;padding:20px 22px;box-shadow:0 14px 30px -24px rgba(30,30,70,.55);animation:none}
+h2{font-family:var(--serif);font-weight:700;font-size:1.3rem;border-bottom:0;padding-bottom:2px;align-items:center}
+h2 i{font:600 .9rem var(--sans);font-style:normal;color:#fff;background:var(--cc,var(--c1));border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;min-width:28px}
+h3{font-family:var(--serif);font-size:1.02rem;margin:18px 0 4px}
+table{border-radius:12px;border:1px solid var(--bd);border-collapse:separate;border-spacing:0;overflow:hidden}
+th{background:var(--soft);text-transform:uppercase;font-size:.68rem;letter-spacing:.06em;color:var(--mut);border-bottom:1px solid var(--bd)}
+td{border-bottom:1px solid var(--bd)}tr:last-child td{border-bottom:0}tr:nth-child(even) td:not([style]){background:rgba(120,120,170,.045)}
+.f{background:var(--soft);border-left:4px solid var(--cc,var(--c1));border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.98rem}
+.step{border-left:5px solid var(--tc);background:var(--soft);border-radius:12px;padding:12px 16px}
+.out{background:var(--soft);border-left:4px solid var(--c2);border-radius:12px}
+button{border-radius:999px;padding:8px 18px;font-weight:600;font-size:.9rem;box-shadow:0 8px 16px -12px var(--c1)}button.sec{box-shadow:none;border:1px solid var(--bd)}
+select,input[type=number],textarea{border-radius:10px;border:1px solid var(--bd);background:var(--card)}input[type=range]{accent-color:var(--c1)}label{font-size:.88rem}
+svg text{font-family:var(--sans);font-size:10px;fill:var(--mut)}svg{filter:none}
+.home .tile{position:relative;overflow:hidden;border-radius:18px;padding:22px 22px 20px;animation:none}
+.tile:after{content:attr(data-n);position:absolute;right:14px;bottom:-22px;font:800 6.5rem var(--serif);opacity:.16;line-height:1;pointer-events:none}
+.tile:hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px var(--a)}.tile .pv{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:12px}
+.tile b{font-family:var(--serif)}.tile em{font-weight:600;border:1px solid rgba(255,255,255,.35)}
+
+.lg i.sw{border:0;width:14px;height:14px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:5px}
+textarea{min-height:100px}.tag{display:inline-block;background:var(--soft);border-radius:8px;padding:1px 8px;font-family:var(--mono);font-size:.82rem}
+</style></head><body><main>
+<div class="nav" id="topnav"><a href="#home" data-v="home">Home</a><a href="#ex1" data-v="ex1">Exercise 1 · Poisson process</a><a href="#ex2" data-v="ex2">Exercise 2 · Parabola and R²</a></div>
+
+<section id="v-home">
+<div class="hero big" style="--g1:#4f46e5;--g2:#db2777"><span class="badge">Homework · Probability and statistics</span><h1>Poisson process, and regression with a parabola</h1>
+<p>Exercise 1 simulates a Poisson process and compares the empirical distributions of arrival and interarrival times with the theory, which it also proves. Exercise 2 fits a parabola by least squares and studies when the coefficient of determination R² equals the squared Pearson correlation.</p></div>
+<div class="home">
+<a class="tile" data-n="1" href="#ex1" style="--a:#0891b2;--b:#6d5ae6"><span class="k">Exercise 1</span><b>Simulating a Poisson process</b><span>Three ways of simulating it, interarrival times against the exponential law, arrival times against the Gamma law, counts against the Poisson law, and the proofs.</span><div class="pv" id="pv1"></div><em>Open exercise 1 →</em></a>
+<a class="tile" data-n="2" href="#ex2" style="--a:#e2457a;--b:#f08a24"><span class="k">Exercise 2</span><b>Parabola regression and R²</b><span>Least squares with y = ax² + bx + c, the decomposition D<sub>y</sub> = D<sub>R</sub> + D<sub>E</sub>, and when R² coincides with r².</span><div class="pv" id="pv2"></div><em>Open exercise 2 →</em></a></div>
+<div class="card" style="--cc:var(--c1)"><h2>Key results</h2>
+<div class="f">Poisson process: interarrival times W<sub>i</sub> ~ Exp(λ) i.i.d.; arrival times T<sub>n</sub> ~ Gamma(n, λ); N(t) ~ Poisson(λt)</div>
+<div class="f">Least squares: D<sub>y</sub> = D<sub>R</sub> + D<sub>E</sub>,  R² = D<sub>R</sub>/D<sub>y</sub> = corr(y, ŷ)²;  R²<sub>parabola</sub> = r² + (1 − r²)·ρ²<sub>y,x²·x</sub></div>
+<p class="mut" style="margin-bottom:0">Each exercise also has its own address, ending in #ex1 and #ex2.</p></div>
+</section>
+
+<section id="v-ex1" hidden>
+<div class="hero" style="--g1:#0891b2;--g2:#6d5ae6"><span class="badge">Exercise 1</span><h1>Simulating a Poisson process</h1><p>A Poisson process counts random events that occur independently at a constant average rate λ. We simulate it, measure the times between events and the times of the n-th event, and compare them with the exponential, Gamma and Poisson distributions.</p></div>
+
+<div class="card" style="--cc:var(--c5)"><h2>What this page answers</h2>
+<ol><li><b>Simulation of a Poisson process of rate λ</b> — section 1.</li>
+<li><b>Empirical against theoretical distributions of the interarrival times</b> — section 3, and of the arrival times — section 4 (and of the counts — section 5).</li>
+<li><b>Proof of the theoretical results</b> — section 6.</li></ol></div>
+
+<div class="card" style="--cc:var(--c2)"><h2><i>1</i>The process and its simulation</h2>
+<p>A Poisson process with rate λ is a counting process N(t), the number of events up to time t, with N(0) = 0, <b>independent increments</b> (numbers of events in disjoint intervals are independent) and <b>stationary increments</b> with N(t + s) − N(s) ~ Poisson(λt). Three simulation methods are available. The first uses only the definition.</p>
+<ul><li><b>Bernoulli time slices.</b> Cut time into very short slices of length dt (at most 0.01, with λ·dt ≤ 0.02). In each slice an event occurs with probability λ·dt, independently of the others. This is the discrete picture behind the definition (few events, independent, constant rate).</li>
+<li><b>Poisson count + uniform positions.</b> Draw N ~ Poisson(λH) and place the events at N independent uniform points of [0, H]. This relies on a property proved in section 6.</li>
+<li><b>Sum of exponentials.</b> Add independent Exp(λ) gaps. This relies on the main theorem of section 6, so it is a consistency check rather than a test.</li></ul>
+<div class="row"><label>Rate λ <input id="lam" type="range" min="0.5" max="5" step="0.5" value="1"></label><b id="lamv">1</b>
+<label>Method <select id="meth"><option value="bern">Bernoulli time slices</option><option value="unif">Poisson count + uniform positions</option><option value="exp">Sum of exponentials</option></select></label>
+<label>Simulated paths m <select id="mm"><option>500</option><option selected>2000</option><option>5000</option></select></label><button id="nw">New simulation</button></div>
+<p id="info" class="mut"></p>
+<h3>Sample paths of the counting process N(t)</h3><div id="stp"></div>
+<p class="cap">Five simulated paths. The dashed line is the mean λt and the shaded band is λt ± 2√(λt): at time t the count N(t) has mean and variance both equal to λt.</p></div>
+
+<div class="card" style="--cc:var(--c3)"><h2><i>2</i>Parameters of the comparisons</h2>
+<div class="row"><label>n-th arrival T<sub>n</sub>, n = <select id="nn"><option>1</option><option>2</option><option selected>5</option><option>10</option></select></label><label>Count at time t = <input id="tt" type="range" min="1" max="20" value="5"></label><b id="ttv">5</b></div></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>3</i>Interarrival times</h2>
+<p>W<sub>i</sub> = T<sub>i</sub> − T<sub>i−1</sub> is the waiting time between consecutive events. Theory: W<sub>i</sub> are i.i.d. exponential with rate λ: density λe<sup>−λw</sup>, mean 1/λ, variance 1/λ².</p>
+<div class="two"><div id="hw"></div><div class="scroll"><table id="tw"></table></div></div>
+<p class="cap">From each path the first gaps are used (about λH − 4√(λH) of them, always completed within the window). Using every gap up to the end of the window would bias the mean slightly downwards, because the gap that straddles the end of the window is cut off. With the Bernoulli slices the times are multiples of dt, which leaves a small discretisation floor in the KS distance D (up to about λ·dt ≈ 0.02); the other two methods do not have it.</p></div>
+
+<div class="card" style="--cc:var(--c4)"><h2><i>4</i>Arrival times</h2>
+<p>T<sub>n</sub> is the time of the n-th event. Theory: T<sub>n</sub> = W<sub>1</sub> + … + W<sub>n</sub> has the Gamma (Erlang) law with shape n and rate λ: density λ<sup>n</sup>t<sup>n−1</sup>e<sup>−λt</sup>/(n − 1)!, mean n/λ, variance n/λ².</p>
+<div class="two"><div id="ht"></div><div class="scroll"><table id="tt2"></table></div></div></div>
+
+<div class="card" style="--cc:var(--c5)"><h2><i>5</i>Counts in a fixed window</h2>
+<p>N(t) is the number of events in [0, t]. Theory: Poisson with mean λt, so mean and variance are equal.</p>
+<div class="two"><div id="hn"></div><div class="scroll"><table id="tn"></table></div></div></div>
+
+<div class="card" style="--cc:var(--c2)"><h2><i>6</i>Proofs of the theoretical results</h2>
+<div class="step" style="--tc:var(--c2)"><b>Theorem 1. W<sub>1</sub>, W<sub>2</sub>, … are i.i.d. Exp(λ).</b>
+<br><i>First gap.</i> The first event happens after t exactly when no event occurred in [0, t]: {W<sub>1</sub> &gt; t} = {N(t) = 0}. Hence P(W<sub>1</sub> &gt; t) = e<sup>−λt</sup>(λt)<sup>0</sup>/0! = e<sup>−λt</sup>, which is the survival function of an Exp(λ) variable.
+<br><i>Next gaps.</i> Fix s &gt; 0. The event {T<sub>1</sub> = s} depends only on the process on [0, s]. By independent and stationary increments, the process after s is again a Poisson process of rate λ, independent of that past. So P(W<sub>2</sub> &gt; t | T<sub>1</sub> = s) = P(no event in (s, s + t]) = P(N(s + t) − N(s) = 0) = e<sup>−λt</sup> for every s: W<sub>2</sub> is Exp(λ) and independent of W<sub>1</sub>. Repeating the argument at each event gives all the gaps (the rigorous version uses the strong Markov property at the arrival times). ∎
+<br><i>Memorylessness</i> follows: P(W &gt; s + t | W &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> = P(W &gt; t).</div>
+<div class="step" style="--tc:var(--c4)"><b>Theorem 2. T<sub>n</sub> ~ Gamma(n, λ).</b>
+<br>T<sub>n</sub> = W<sub>1</sub> + … + W<sub>n</sub> is a sum of n independent Exp(λ) variables. Its moment generating function is (λ/(λ − s))<sup>n</sup>, the one of the Gamma(n, λ) law. A direct route: the n-th event occurs by time t exactly when there are at least n events in [0, t], {T<sub>n</sub> ≤ t} = {N(t) ≥ n}, so
+<div class="f">F<sub>n</sub>(t) = 1 − Σ<sub>k=0</sub><sup>n−1</sup> e<sup>−λt</sup>(λt)<sup>k</sup>/k!</div>
+Differentiating, the terms telescope: f<sub>n</sub>(t) = λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n − 1)! = λ<sup>n</sup>t<sup>n−1</sup>e<sup>−λt</sup>/(n − 1)!. ∎</div>
+<div class="step" style="--tc:var(--c1)"><b>Theorem 3 (why the Bernoulli slices work). </b> With slices of length dt = t/k and probability p = λt/k per slice, the number of events in [0, t] is Binomial(k, p), and for fixed j
+<div class="f">C(k, j) p<sup>j</sup>(1 − p)<sup>k−j</sup> → e<sup>−λt</sup>(λt)<sup>j</sup>/j! as k → ∞</div>
+since C(k, j)p<sup>j</sup> → (λt)<sup>j</sup>/j! and (1 − λt/k)<sup>k−j</sup> → e<sup>−λt</sup>. So N(t) ~ Poisson(λt). The number of slices until the first success is geometric, and a geometric variable with success probability λ·dt, rescaled by dt, converges to Exp(λ).</div>
+<div class="step" style="--tc:var(--c3)"><b>Theorem 4 (uniform positions). </b> Given N(t) = n, the event times are distributed as the order statistics of n independent Uniform(0, t) points.
+<br>The joint density of (T<sub>1</sub>, …, T<sub>n</sub>) = (t<sub>1</sub>, …, t<sub>n</sub>) with no further event before t is λ<sup>n</sup>e<sup>−λt</sup> on 0 &lt; t<sub>1</sub> &lt; … &lt; t<sub>n</sub> &lt; t (product of the gap densities times the probability e<sup>−λ(t − t<sub>n</sub>)</sup> of a silent last interval). Dividing by P(N(t) = n) = e<sup>−λt</sup>(λt)<sup>n</sup>/n! leaves n!/t<sup>n</sup>, which is exactly the density of the order statistics of n uniform points. ∎ This justifies the second simulation method.</div></div>
+</section>
+
+<section id="v-ex2" hidden>
+<div class="hero" style="--g1:#e2457a;--g2:#f08a24"><span class="badge">Exercise 2</span><h1>Regression with a parabola, and the coefficient of determination</h1><p>We fit y = ax² + bx + c by least squares instead of a straight line, and ask what R² measures in this case, how it differs from the linear case and when it equals the square of the Pearson correlation.</p></div>
+
+<div class="card" style="--cc:var(--c5)"><h2>What this page answers</h2>
+<ol><li><b>Regression with a parabola</b> — sections 1 and 2.</li>
+<li><b>The coefficient of determination R² and its differences from the linear case</b> — sections 3 and 4.</li>
+<li><b>Does R² coincide with the square of the Pearson correlation, and when?</b> — section 5.</li></ol></div>
+
+<div class="card" style="--cc:var(--c2)"><h2>Dataset</h2>
+<div class="row"><label>Dataset <select id="ds"><option value="cars">Cars: speed and stopping distance (50 cars)</option><option value="an2">Anscombe II (a curved pattern)</option><option value="sq">y = x² for x = −5 … 5 (symmetric)</option><option value="sim">Simulated: y = c + bx + ax² + noise</option><option value="custom">Paste your own pairs</option></select></label></div>
+<div id="simw" hidden><div class="row"><label>a (curvature) <input id="sa" type="range" min="-100" max="100" value="30"></label><b id="sav">0.30</b><label>b <input id="sb" type="range" min="-300" max="300" value="100"></label><b id="sbv">1.00</b><label>noise σ <input id="sg" type="range" min="0" max="100" value="30"></label><b id="sgv">3.0</b><label>n <input id="sn" type="range" min="10" max="300" value="60"></label><b id="snv">60</b><button id="snw" class="sec">New sample</button></div></div>
+<div id="cuw" hidden><label>One pair per line, separated by a comma, semicolon, space or tab. At least 4 rows with at least 3 different x values.</label><textarea id="cu" placeholder="x1, y1&#10;x2, y2&#10;…"></textarea><div class="row"><button id="cub">Analyse these pairs</button></div></div>
+<p id="dsi" class="mut" style="margin-bottom:0"></p></div>
+
+<div class="card" style="--cc:var(--c3)"><h2><i>1</i>Least squares with a parabola</h2>
+<div class="step" style="--tc:var(--c3)"><b>The problem.</b> Instead of y = ax + b (the line of the previous homework), fit y = ax² + bx + c by minimising S(a, b, c) = Σ (y<sub>i</sub> − y<sub>i</sub>*)² with y<sub>i</sub>* = a·x<sub>i</sub>² + b·x<sub>i</sub> + c.</div>
+<div class="step" style="--tc:var(--c2)"><b>Normal equations.</b> Setting ∂S/∂a = ∂S/∂b = ∂S/∂c = 0 gives a 3 × 3 linear system, linear in the unknowns a, b, c:
+<div class="f">⎡Σx⁴ Σx³ Σx²⎤⎡a⎤   ⎡Σx²y⎤<br>⎢Σx³ Σx² Σx ⎥⎢b⎥ = ⎢Σxy ⎥<br>⎣Σx² Σx  n ⎦⎣c⎦   ⎣Σy  ⎦</div>
+S is a convex function of (a, b, c) and the system has a unique solution as soon as there are at least three different x values, so the critical point is the unique minimum.</div>
+<div class="scroll"><table id="neq"></table></div><div id="coef" class="out"></div></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>2</i>The line and the parabola on the data</h2>
+<div class="row"><label><input type="checkbox" id="sl" checked> straight line (red)</label><label><input type="checkbox" id="sp" checked> parabola (violet)</label></div>
+<div id="sc"></div><p class="cap">Orange points lie above the parabola, teal points below it. The parabola always fits at least as well as the line, because the line is the special case a = 0.</p>
+<div class="two"><div><b>Residuals of the line</b><div id="rl"></div></div><div><b>Residuals of the parabola</b><div id="rq"></div></div></div>
+<p class="cap">A curved pattern in the residuals of the line shows that the straight line misses a systematic part of the data; it disappears for the parabola.</p></div>
+
+<div class="card" style="--cc:var(--c4)"><h2><i>3</i>The coefficient of determination R²</h2>
+<div class="step" style="--tc:var(--c4)"><b>Decomposition.</b> Write y<sub>i</sub> − ȳ = (y<sub>i</sub> − y<sub>i</sub>*) + (y<sub>i</sub>* − ȳ): add and subtract ȳ. Squaring and summing,
+<div class="f">D<sub>y</sub> = D<sub>E</sub> + D<sub>R</sub> + 2Σ(y<sub>i</sub> − y<sub>i</sub>*)(y<sub>i</sub>* − ȳ),   with D<sub>y</sub> = Σ(y<sub>i</sub> − ȳ)², D<sub>E</sub> = Σ(y<sub>i</sub> − y<sub>i</sub>*)², D<sub>R</sub> = Σ(y<sub>i</sub>* − ȳ)²</div>
+The normal equations say that the residuals y<sub>i</sub> − y<sub>i</sub>* have zero sum and are orthogonal to x<sub>i</sub> and to x<sub>i</sub>². Since y<sub>i</sub>* − ȳ is a combination of x<sub>i</sub>, x<sub>i</sub>² and a constant, the cross term vanishes. So <b>D<sub>y</sub> = D<sub>R</sub> + D<sub>E</sub></b>, exactly as for the line.</div>
+<div class="step" style="--tc:var(--c1)"><b>Definition.</b> R² = D<sub>R</sub>/D<sub>y</sub> = 1 − D<sub>E</sub>/D<sub>y</sub>: the share of the variation of y explained by the model. It lies between 0 and 1 (the model contains a constant) and it is computed from the fitted values, whatever the model.</div>
+<div class="scroll"><table id="dec"></table></div></div>
+
+<div class="card" style="--cc:var(--c5)"><h2><i>4</i>Differences from the linear case</h2>
+<ul><li><b>R² never decreases when a term is added.</b> The line is the parabola with a = 0, so D<sub>E</sub>(parabola) ≤ D<sub>E</sub>(line) and R²<sub>parabola</sub> ≥ R²<sub>line</sub>. A larger R² is therefore not, by itself, evidence of a better model.</li>
+<li><b>Adjusted R².</b> 1 − (1 − R²)(n − 1)/(n − p − 1) penalises the number p of predictors (1 for the line, 2 for the parabola). It can decrease when the extra term does not help.</li>
+<li><b>Meaning of R².</b> For the line R² describes a <i>linear</i> association; for the parabola it describes how well a <i>curve</i> follows the data. A very curved pattern can give a small r (even r = 0) and a large R² of the parabola.</li>
+<li><b>Degrees of freedom.</b> With n points the parabola has 3 parameters: with n = 3 distinct points it fits perfectly (R² = 1) without telling anything.</li></ul>
+<div class="scroll"><table id="cmp"></table></div></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>5</i>Does R² coincide with r²?</h2>
+<div class="step" style="--tc:var(--c1)"><b>Linear case.</b> For the line, D<sub>R</sub> = b²·S<sub>xx</sub> with b = S<sub>xy</sub>/S<sub>xx</sub>, so R² = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r²: it always coincides with the squared Pearson correlation between x and y.</div>
+<div class="step" style="--tc:var(--c4)"><b>General fact.</b> For any least-squares fit with an intercept, R² equals the squared correlation between y and the fitted values y*. Proof: Σ(y − ȳ)(y* − ȳ) = Σ(y* − ȳ)² + Σ(y − y*)(y* − ȳ) = D<sub>R</sub> (the cross term vanishes), so corr(y, y*)² = D<sub>R</sub>²/(D<sub>y</sub>·D<sub>R</sub>) = D<sub>R</sub>/D<sub>y</sub> = R².</div>
+<div class="step" style="--tc:var(--c3)"><b>Parabola.</b> Here y* is not a linear function of x, so corr(y, y*) is not corr(y, x) and in general <b>R² ≠ r²</b> where r = corr(x, y). More precisely, with q = x² and the partial correlation ρ of y and q after removing x,
+<div class="f">R²<sub>parabola</sub> = r² + (1 − r²)·ρ²<sub>y,q·x</sub></div>
+The two coincide <b>if and only if the partial correlation is 0</b>, that is, if x² adds nothing to the explanation of y once x is used, which happens exactly when the fitted quadratic coefficient is a = 0 and the fitted parabola is the least-squares line. They also coincide trivially when r = ±1 (both equal 1). In the opposite direction, y = x² on symmetric x values has r = 0 but R² = 1.</div>
+<div class="scroll"><table id="chk"></table></div>
+<p class="cap">Try the simulated dataset: set the curvature a to 0 and R² − r² becomes tiny (only sampling noise in the fit); increase |a| and the gap grows.</p></div>
+</section>
+
+<script>
+const $=i=>document.getElementById(i);
+const fx=(v,d=4)=>!isFinite(v)?'—':Math.abs(v)>=1e5||(v!==0&&Math.abs(v)<1e-3)?v.toExponential(3):(+v.toPrecision(d+1))+'';
+const randn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+function ticks(lo,hi,n=5){const st=(hi-lo)/n,p=10**Math.floor(Math.log10(st)),f=st/p,s=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(10));return o}
+const VIEWS=['home','ex1','ex2'];
+function route(){const h=(location.hash||'').slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);[...(document.querySelectorAll?document.querySelectorAll('#topnav a'):[])].forEach(a=>a.className=a.dataset.v===v?'cur':'');if(typeof scrollTo==='function')scrollTo(0,0)}
+if(typeof addEventListener==='function')addEventListener('hashchange',route);
+function scatter(id,x,y,o){o=o||{};const W=480,H=o.h||320,ml=48,mr=12,mt=10,mb=38,px=(Math.max(...x)-Math.min(...x))*.06||1,py=(Math.max(...y)-Math.min(...y))*.08||1,xlo=Math.min(...x)-px,xhi=Math.max(...x)+px,ylo=o.ylo??Math.min(...y,...(o.curves||[]).flatMap(c=>c.f(xlo)).concat([1e9]))-py,yhi=o.yhi??Math.max(...y)+py;
+ const X=v=>ml+(v-xlo)/(xhi-xlo)*(W-ml-mr),Y=v=>mt+(yhi-v)/(yhi-ylo)*(H-mt-mb),uid='cp'+id;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot"><defs><clipPath id="${uid}"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}"/></clipPath><filter id="sh${id}" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-opacity=".3"/></filter></defs><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" rx="10" fill="var(--card)" stroke="var(--bd)"/>`;
+ ticks(xlo,xhi).forEach(t=>s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${H-mb}" stroke="var(--bd)" stroke-width=".7"/><text x="${X(t)}" y="${H-22}" text-anchor="middle">${t}</text>`);ticks(ylo,yhi).forEach(t=>s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--bd)" stroke-width=".7"/><text x="${ml-5}" y="${Y(t)+3}" text-anchor="end">${t}</text>`);
+ s+=`<text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle">${o.xn||'x'}</text><g clip-path="url(#${uid})">`;
+ const pc=i=>o.cb?(y[i]>=o.cb(x[i])?'var(--c3)':'var(--c2)'):'var(--c1)';x.forEach((v,i)=>s+=`<circle cx="${X(v)}" cy="${Y(y[i])}" r="${o.r||4}" fill="${pc(i)}" stroke="var(--card)" stroke-width="1.2" opacity=".92"/>`);
+ (o.curves||[]).forEach(c=>{let p='';for(let i=0;i<=160;i++){const t=xlo+(xhi-xlo)*i/160;p+=`${i?'L':'M'}${X(t)} ${Y(c.f(t))}`}s+=`<path d="${p}" fill="none" stroke="${c.c}" stroke-width="2.8" stroke-linecap="round" ${c.d?'stroke-dasharray="6 4"':`filter="url(#sh${id})"`}/>`});
+ $(id).innerHTML=s+'</g></svg>'}
+/* ======================= Exercise 1 ======================= */
+const pois=mu=>{const L=Math.exp(-mu);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+function simPaths(lam,H,m,meth){const out=[];
+ if(meth==='bern'){const dt=Math.min(.01,.02/lam),p=lam*dt,steps=Math.round(H/dt);for(let j=0;j<m;j++){const a=[];for(let k=1;k<=steps;k++)if(Math.random()<p)a.push(k*dt);out.push(a)}}
+ else if(meth==='unif'){for(let j=0;j<m;j++){const n=pois(lam*H),a=[];for(let i=0;i<n;i++)a.push(Math.random()*H);a.sort((u,v)=>u-v);out.push(a)}}
+ else{for(let j=0;j<m;j++){const a=[];let t=0;for(;;){t+=-Math.log(1-Math.random())/lam;if(t>H)break;a.push(t)}out.push(a)}}return out}
+const fact=k=>{let f=1;for(let i=2;i<=k;i++)f*=i;return f};
+function histo(vals,lo,hi,nb,cdf,h0){const c=new Array(nb).fill(0),w=(hi-lo)/nb,N=vals.length;for(const v of vals){const i=Math.floor((v-lo)/w);if(i>=0&&i<nb)c[i]++}
+ const ex=c.map((_,i)=>N*(cdf(lo+(i+1)*w)-cdf(lo+i*w))),ym=Math.max(...c,...ex)*1.1,W=330,H=210,ml=10,mt=8,mb=26,pw=W-2*ml,ph=H-mt-mb,Y=v=>mt+ph-v/ym*ph,bw=pw/nb;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram">`+c.map((v,i)=>`<rect x="${ml+i*bw+.4}" y="${Y(v)}" width="${bw-.8}" height="${mt+ph-Y(v)}" rx="2" fill="hsl(${h0+i*3} 75% 58%)"/>`).join('');
+ s+=`<polyline fill="none" stroke="var(--fg)" stroke-width="2.2" opacity=".8" points="${ex.map((v,i)=>`${ml+(i+.5)*bw},${Y(v)}`).join(' ')}"/><line x1="${ml}" x2="${W-ml}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--mut)"/><text x="${ml}" y="${H-8}">${+lo.toFixed(2)}</text><text x="${W-ml}" y="${H-8}" text-anchor="end">${+hi.toFixed(2)}</text></svg>`;return s}
+const ksD=(vals,cdf)=>{const a=[...vals].sort((x,y)=>x-y),m=a.length;let D=0;a.forEach((v,i)=>{const F=cdf(v);D=Math.max(D,Math.abs((i+1)/m-F),Math.abs(i/m-F))});return D};
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vari=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+let SP=null;
+function simulate(){const lam=+$('lam').value,meth=$('meth').value,n=+$('nn').value,t=+$('tt').value;let m=+$('mm').value;$('lamv').textContent=lam;$('ttv').textContent=t;
+ const H=Math.max(t,(n+6*Math.sqrt(n)+6)/lam,40/lam);if(meth==='bern')m=Math.min(m,Math.floor(2.5e7/(H/Math.min(.01,.02/lam))));
+ const paths=simPaths(lam,H,m,meth);SP={lam,meth,H,m,paths};$('info').textContent=`${m} independent paths simulated on [0, ${+H.toFixed(1)}] with rate λ = ${lam}.`;stepPlot();compare()}
+function stepPlot(){const {lam,paths}=SP,tm=Math.max(10/lam,6),W=480,H=250,ml=40,mr=12,mt=10,mb=30,X=t=>ml+t/tm*(W-ml-mr);let top=lam*tm+3*Math.sqrt(lam*tm),Y=v=>mt+(1-v/top)*(H-mt-mb);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Counting process paths"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" rx="10" fill="var(--card)" stroke="var(--bd)"/>`;
+ let band='';for(let i=0;i<=60;i++){const t=tm*i/60;band+=`${i?'L':'M'}${X(t)} ${Y(Math.max(0,lam*t-2*Math.sqrt(lam*t)))}`}for(let i=60;i>=0;i--){const t=tm*i/60;band+=`L${X(t)} ${Y(lam*t+2*Math.sqrt(lam*t))}`}
+ s+=`<path d="${band}Z" fill="var(--c1)" opacity=".12"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(tm)}" y2="${Y(lam*tm)}" stroke="var(--fg)" stroke-dasharray="5 4"/>`;
+ ticks(0,top,5).forEach(v=>s+=`<text x="${ml-5}" y="${Y(v)+3}" text-anchor="end">${v}</text>`);ticks(0,tm,6).forEach(t=>s+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle">${t}</text>`);s+=`<text x="${W/2}" y="${H-1}" text-anchor="middle">time t</text>`;
+ paths.slice(0,5).forEach((a,i)=>{let p=`M${X(0)} ${Y(0)}`,k=0;for(const t of a){if(t>tm)break;p+=`L${X(t)} ${Y(k)}L${X(t)} ${Y(k+1)}`;k++}p+=`L${X(tm)} ${Y(k)}`;s+=`<path d="${p}" fill="none" stroke="hsl(${i*70+200} 75% 50%)" stroke-width="2"/>`});$('stp').innerHTML=s+'</svg>'}
+function compare(){if(!SP)return;const {lam,paths,m}=SP,n=+$('nn').value,t=+$('tt').value,W=[],Tn=[],Nt=[],x1=[],x2=[],KG=Math.max(3,Math.floor(lam*SP.H-4*Math.sqrt(lam*SP.H)));
+ for(const a of paths){let prev=0;for(let i=0;i<Math.min(a.length,KG);i++){W.push(a[i]-prev);if(i>0){x1.push(W[W.length-2]);x2.push(W[W.length-1])}prev=a[i]}if(a.length>=n)Tn.push(a[n-1]);let c=0;for(const v of a){if(v<=t)c++;else break}Nt.push(c)}
+ const crit=N=>1.36/Math.sqrt(N),cE=w=>1-Math.exp(-lam*w),cG=u=>{let s=0,term=Math.exp(-lam*u);for(let k=0;k<n;k++){s+=term;term*=lam*u/(k+1)}return 1-s};
+ $('hw').innerHTML=histo(W,0,5/lam,30,cE,250);const dW=ksD(W,cE),s0=1/lam,gt=W.filter(v=>v>s0),gt2=gt.filter(v=>v>2*s0);
+ let sx=0,sy=0,sxy=0,sxx=0,syy=0;const mx=mean(x1),my=mean(x2);for(let i=0;i<x1.length;i++){sxy+=(x1[i]-mx)*(x2[i]-my);sxx+=(x1[i]-mx)**2;syy+=(x2[i]-my)**2}
+ $('tw').innerHTML=`<tr><th>Interarrival times (${W.length} observed)</th><th>Empirical</th><th>Theory Exp(λ)</th></tr><tr><td>Mean</td><td class="h">${fx(mean(W))}</td><td class="h">1/λ = ${fx(1/lam)}</td></tr><tr><td>Variance</td><td class="h">${fx(vari(W))}</td><td class="h">1/λ² = ${fx(1/lam**2)}</td></tr><tr><td>P(W &gt; 1/λ)</td><td class="h">${fx(gt.length/W.length)}</td><td class="h">e⁻¹ = 0.3679</td></tr><tr><td>P(W &gt; 2/λ | W &gt; 1/λ) (memoryless)</td><td class="h">${fx(gt2.length/gt.length)}</td><td class="h">P(W &gt; 1/λ) = 0.3679</td></tr><tr><td>Correlation of consecutive gaps</td><td class="h">${fx(sxy/Math.sqrt(sxx*syy))}</td><td class="h">0 (independent)</td></tr><tr><td>KS distance D from Exp(λ)</td><td class="h"><b>${dW.toFixed(4)}</b></td><td class="h">noise level ${crit(W.length).toFixed(4)}</td></tr>`;
+ const hiT=(n+4*Math.sqrt(n)+1)/lam;$('ht').innerHTML=histo(Tn,0,hiT,30,cG,20);const dT=ksD(Tn,cG);
+ $('tt2').innerHTML=`<tr><th>T<sub>${n}</sub> (${Tn.length} paths)</th><th>Empirical</th><th>Theory Gamma(${n}, λ)</th></tr><tr><td>Mean</td><td class="h">${fx(mean(Tn))}</td><td class="h">n/λ = ${fx(n/lam)}</td></tr><tr><td>Variance</td><td class="h">${fx(vari(Tn))}</td><td class="h">n/λ² = ${fx(n/lam**2)}</td></tr><tr><td>KS distance D from Gamma(${n}, λ)</td><td class="h"><b>${dT.toFixed(4)}</b></td><td class="h">noise level ${crit(Tn.length).toFixed(4)}</td></tr>`;
+ const mu=lam*t,K=Math.max(...Nt,Math.ceil(mu+4*Math.sqrt(mu)))+1,c=new Array(K+1).fill(0);for(const v of Nt)c[v]++;let pm=Math.exp(-mu);const ex=[];for(let k=0;k<=K;k++){ex.push(m*pm);pm*=mu/(k+1)}
+ const ym=Math.max(...c,...ex)*1.1,Wd=330,Hd=210,ml=10,mt=8,mb=26,pw=Wd-2*ml,ph=Hd-mt-mb,Y=v=>mt+ph-v/ym*ph,bw=pw/(K+1);
+ $('hn').innerHTML=`<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Counts">`+c.map((v,k)=>`<rect x="${ml+k*bw+.6}" y="${Y(v)}" width="${bw-1.2}" height="${mt+ph-Y(v)}" rx="2" fill="hsl(${150+k*5} 65% 48%)"/>`).join('')+ex.map((v,k)=>`<circle cx="${ml+(k+.5)*bw}" cy="${Y(v)}" r="3.4" fill="var(--fg)"/>`).join('')+`<line x1="${ml}" x2="${Wd-ml}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--mut)"/><text x="${ml}" y="${Hd-8}">0</text><text x="${Wd-ml}" y="${Hd-8}" text-anchor="end">${K}</text></svg>`;
+ $('tn').innerHTML=`<tr><th>N(${t}) (${Nt.length} paths)</th><th>Empirical</th><th>Theory Poisson(λt)</th></tr><tr><td>Mean</td><td class="h">${fx(mean(Nt))}</td><td class="h">λt = ${fx(mu)}</td></tr><tr><td>Variance</td><td class="h">${fx(vari(Nt))}</td><td class="h">λt = ${fx(mu)}</td></tr><tr><td>P(N = 0)</td><td class="h">${fx(c[0]/m)}</td><td class="h">e<sup>−λt</sup> = ${fx(Math.exp(-mu))}</td></tr><tr><td>Variance / mean</td><td class="h">${fx(vari(Nt)/mean(Nt))}</td><td class="h">1</td></tr>`}
+$('lam').oninput=()=>{$('lamv').textContent=$('lam').value};['lam','meth','mm'].forEach(i=>$(i).onchange=simulate);$('nw').onclick=simulate;$('nn').onchange=()=>{simulate()};$('tt').oninput=()=>{$('ttv').textContent=$('tt').value};$('tt').onchange=simulate;
+/* ======================= Exercise 2 ======================= */
+const CX=[4,4,7,7,8,9,10,10,10,11,11,12,12,12,12,13,13,13,13,14,14,14,14,15,15,15,16,16,17,17,17,18,18,18,18,19,19,19,20,20,20,20,20,22,23,24,24,24,24,25],CY=[2,10,4,22,16,10,18,26,34,17,28,14,20,24,28,26,34,34,46,26,36,60,80,20,26,54,32,40,32,40,50,42,56,76,84,36,46,68,32,48,52,56,64,66,54,70,92,93,120,85];
+const DATA={cars:{n:'Cars: speed and stopping distance',xn:'speed (mph)',x:CX,y:CY,src:'R dataset cars (Ezekiel, 1930)'},an2:{n:'Anscombe II',xn:'x',x:[10,8,13,9,11,14,6,4,12,7,5],y:[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74],src:'Anscombe (1973)'},
+ sq:{n:'y = x² on symmetric x values',xn:'x',x:[-5,-4,-3,-2,-1,0,1,2,3,4,5],y:[25,16,9,4,1,0,1,4,9,16,25],src:'constructed example (no noise)'}};
+let SIM2=null,D=null,F=null;
+const simData=()=>{const n=+$('sn').value,a=+$('sa').value/100,b=+$('sb').value/100,sg=+$('sg').value/10,x=[],y=[];for(let i=0;i<n;i++){const v=-5+10*Math.random();x.push(v);y.push(2+b*v+a*v*v+sg*randn())}return{n:'Simulated parabola with noise',xn:'x',x,y,src:`generated: a = ${a.toFixed(2)}, b = ${b.toFixed(2)}, c = 2, σ = ${sg.toFixed(1)}, n = ${n}`}};
+function getData(){const v=$('ds').value;if(v==='sim'){if(!SIM2)SIM2=simData();return SIM2}
+ if(v==='custom'){const P=$('cu').value.split(/\n/).map(l=>l.trim().split(/[,;\t ]+/).map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1]));if(P.length<4||new Set(P.map(p=>p[0])).size<3)return{err:'Paste at least 4 numeric pairs with at least 3 different x values, then press “Analyse these pairs”.'};return{n:'Pasted data',xn:'x',x:P.map(p=>p[0]),y:P.map(p=>p[1]),src:'pasted by the user'}}return DATA[v]}
+function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let r=i+1;r<3;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-14)return null;for(let r=0;r<3;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<4;c++)M[r][c]-=f*M[i][c]}}return M.map((r,i)=>r[3]/r[i])}
+const corr=(u,v)=>{const mu=mean(u),mv=mean(v);let a=0,b=0,c=0;for(let i=0;i<u.length;i++){a+=(u[i]-mu)*(v[i]-mv);b+=(u[i]-mu)**2;c+=(v[i]-mv)**2}return a/Math.sqrt(b*c)};
+function fit(x,y){const n=x.length,mx=mean(x),sx=Math.sqrt(vari(x))||1,z=x.map(v=>(v-mx)/sx);let s1=0,s2=0,s3=0,s4=0,y0=0,y1=0,y2=0;for(let i=0;i<n;i++){const v=z[i];s1+=v;s2+=v*v;s3+=v**3;s4+=v**4;y0+=y[i];y1+=v*y[i];y2+=v*v*y[i]}
+ const sol=solve3([[s4,s3,s2],[s3,s2,s1],[s2,s1,n]],[y2,y1,y0]);if(!sol)return null;const [A,B,C]=sol,a=A/(sx*sx),b=B/sx-2*A*mx/(sx*sx),c=C-B*mx/sx+A*mx*mx/(sx*sx);
+ const my=mean(y),f=x.map(v=>a*v*v+b*v+c);let DE=0,DR=0,Dy=0;for(let i=0;i<n;i++){DE+=(y[i]-f[i])**2;DR+=(f[i]-my)**2;Dy+=(y[i]-my)**2}
+ const r=corr(x,y),q=x.map(v=>v*v),ryq=corr(y,q),rxq=corr(x,q),pr=(ryq-r*rxq)/Math.sqrt((1-r*r)*(1-rxq*rxq));
+ const bl=r*Math.sqrt(vari(y)/vari(x)),al=my-bl*mean(x);let DEl=0;for(let i=0;i<n;i++)DEl+=(y[i]-al-bl*x[i])**2;
+ return{n,a,b,c,f,DE,DR,Dy,R2:DR/Dy,r,pr,bl,al,DEl,R2l:1-DEl/Dy,ryf:corr(y,f),my}}
+function render(){D=getData();if(D.err){$('dsi').textContent=D.err;F=null;return}F=fit(D.x,D.y);if(!F){$('dsi').textContent='The fit needs at least 3 different x values.';return}$('dsi').innerHTML=`<b>${D.n}</b> — n = ${F.n} pairs. Source: ${D.src}.`;view()}
+function view(){if(!F)return;const f=F,x=D.x,y=D.y,n=f.n;
+ let S=[0,0,0,0,0,0,0,0];const e=[0,0,0,0,0];for(let i=0;i<n;i++){const v=x[i];e[0]+=v;e[1]+=v*v;e[2]+=v**3;e[3]+=v**4;S[0]+=y[i];S[1]+=v*y[i];S[2]+=v*v*y[i]}
+ $('neq').innerHTML=`<tr><th>Σx⁴</th><th>Σx³</th><th>Σx²</th><th>Σx</th><th>n</th><th>Σx²y</th><th>Σxy</th><th>Σy</th></tr><tr><td class="h">${fx(e[3])}</td><td class="h">${fx(e[2])}</td><td class="h">${fx(e[1])}</td><td class="h">${fx(e[0])}</td><td class="h">${n}</td><td class="h">${fx(S[2])}</td><td class="h">${fx(S[1])}</td><td class="h">${fx(S[0])}</td></tr>`;
+ $('coef').innerHTML=`Solution of the 3 × 3 system: <b>a = ${fx(f.a,6)}, b = ${fx(f.b,6)}, c = ${fx(f.c,6)}</b><br>Parabola: <b>y = ${fx(f.a)}·x² ${f.b<0?'−':'+'} ${fx(Math.abs(f.b))}·x ${f.c<0?'−':'+'} ${fx(Math.abs(f.c))}</b><br>Straight line for comparison: y = ${fx(f.bl)}·x ${f.al<0?'−':'+'} ${fx(Math.abs(f.al))}`;
+ const curves=[...($('sl').checked?[{f:t=>f.al+f.bl*t,c:'#dc2626'}]:[]),...($('sp').checked?[{f:t=>f.a*t*t+f.b*t+f.c,c:'#7c3aed'}]:[])];
+ scatter('sc',x,y,{cb:t=>f.a*t*t+f.b*t+f.c,curves,xn:D.xn});
+ scatter('rl',x,y.map((v,i)=>v-(f.al+f.bl*x[i])),{h:230,cb:()=>0,curves:[{f:()=>0,c:'var(--mut)',d:1}],xn:D.xn,r:3.2});
+ scatter('rq',x,y.map((v,i)=>v-f.f[i]),{h:230,cb:()=>0,curves:[{f:()=>0,c:'var(--mut)',d:1}],xn:D.xn,r:3.2});
+ const bar=(v)=>`<div style="height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px"><div style="width:${v/f.Dy*100}%;height:8px;background:var(--c2)"></div></div>`;
+ $('dec').innerHTML=`<tr><th>Parabola</th><th>Sum of squares</th><th>Share of D<sub>y</sub></th></tr><tr><td>Regression deviance D<sub>R</sub> = Σ(y* − ȳ)²</td><td class="h">${fx(f.DR)}</td><td class="h"><b>${(f.DR/f.Dy*100).toFixed(2)}%</b>${bar(f.DR)}</td></tr><tr><td>Error deviance D<sub>E</sub> = Σ(y − y*)²</td><td class="h">${fx(f.DE)}</td><td class="h">${(f.DE/f.Dy*100).toFixed(2)}%</td></tr><tr><td><b>Total deviance D<sub>y</sub> = Σ(y − ȳ)²</b></td><td class="h"><b>${fx(f.Dy)}</b></td><td class="h">100%</td></tr><tr><td colspan="3">Check: D<sub>R</sub> + D<sub>E</sub> = ${fx(f.DR+f.DE,8)} and D<sub>y</sub> = ${fx(f.Dy,8)}; |difference| = ${Math.abs(f.DR+f.DE-f.Dy).toExponential(1)}. So <b>R² = D<sub>R</sub>/D<sub>y</sub> = ${fx(f.R2,6)}</b>.</td></tr>`;
+ const adj=(R,p)=>n>p+1?1-(1-R)*(n-1)/(n-p-1):NaN;
+ $('cmp').innerHTML=`<tr><th>Model</th><th>Parameters</th><th>D<sub>E</sub></th><th>R²</th><th>Adjusted R²</th><th>corr(y, y*)²</th></tr><tr><td>Line: y = bx + c</td><td class="h">2</td><td class="h">${fx(f.DEl)}</td><td class="h"><b>${fx(f.R2l,6)}</b></td><td class="h">${fx(adj(f.R2l,1),6)}</td><td class="h">${fx(f.r*f.r,6)}</td></tr><tr><td>Parabola: y = ax² + bx + c</td><td class="h">3</td><td class="h">${fx(f.DE)}</td><td class="h"><b>${fx(f.R2,6)}</b></td><td class="h">${fx(adj(f.R2,2),6)}</td><td class="h">${fx(f.ryf*f.ryf,6)}</td></tr><tr><td colspan="6">R² of the parabola − R² of the line = <b>${fx(f.R2-f.R2l,6)}</b> ≥ 0. ${adj(f.R2,2)<adj(f.R2l,1)?'The adjusted R² is <b>lower</b> for the parabola: the extra term does not pay for itself.':'The adjusted R² is higher for the parabola: the extra term is worth keeping.'}</td></tr>`;
+ const lhs=f.R2,rhs=f.r*f.r+(1-f.r*f.r)*f.pr*f.pr,gap=f.R2-f.r*f.r;
+ $('chk').innerHTML=`<tr><th>Quantity</th><th>Value</th></tr><tr><td>Pearson correlation r = corr(x, y) and r²</td><td class="h">${fx(f.r,6)}  and  ${fx(f.r*f.r,6)}</td></tr><tr><td>R² of the parabola</td><td class="h"><b>${fx(f.R2,6)}</b></td></tr><tr><td>R² − r²</td><td class="h"><b>${fx(gap,6)}</b></td></tr><tr><td>Partial correlation ρ of y and x² given x</td><td class="h">${isFinite(f.pr)?fx(f.pr,6):'undefined (|r| = 1)'}</td></tr><tr><td>Check: r² + (1 − r²)·ρ² = ${isFinite(rhs)?fx(rhs,6):'—'}</td><td class="h ${isFinite(rhs)&&Math.abs(lhs-rhs)<1e-9?'ok':''}">${isFinite(rhs)?(Math.abs(lhs-rhs)<1e-9?'= R² ✓':'≠ R²'):'—'}</td></tr><tr><td>Fitted quadratic coefficient a</td><td class="h">${fx(f.a,6)}</td></tr><tr><td colspan="2">${Math.abs(gap)<1e-3?'<b>Here R² and r² practically coincide</b>: the quadratic term adds almost nothing (a ≈ 0).':'<b>Here R² and r² differ</b>: the quadratic term explains an extra '+(gap*100).toFixed(1)+' percentage points of the variance of y.'}</td></tr>`}
+/* events and start */
+$('ds').onchange=()=>{const v=$('ds').value;$('simw').hidden=v!=='sim';$('cuw').hidden=v!=='custom';if(v==='sim')SIM2=null;render()};$('cub').onclick=render;$('snw').onclick=()=>{SIM2=null;render()};
+[['sa',100,2],['sb',100,2],['sg',10,1],['sn',1,0]].forEach(([i,k,d])=>{$(i).oninput=()=>{$(i+'v').textContent=(+$(i).value/k).toFixed(d)};$(i).onchange=()=>{SIM2=null;if($('ds').value==='sim')render()}});['sl','sp'].forEach(i=>$(i).onchange=view);
+function prev(){let s='<svg viewBox="0 0 300 80" preserveAspectRatio="none"><line x1="10" x2="290" y1="62" y2="62" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>';let t=0,seed=5;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};for(let i=0;i<22;i++){t+=-Math.log(1-r())*13;if(t>285)break;s+=`<circle cx="${10+t}" cy="62" r="5" fill="#fff"/>`}
+ let p='M10 70';for(let i=0;i<=80;i++){const u=i/80;p+=`L${10+u*280} ${70-Math.sin(u*Math.PI)*58}`}$('pv1').innerHTML=s+`<path d="M10 40 L60 40 L60 30 L110 30 L110 20 L170 20 L170 12 L290 12" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/></svg>`;
+ let q='';let pt='';for(let i=0;i<18;i++){const u=i/17,x=10+u*280,yv=70-(Math.sin(u*Math.PI)*52)+(r()-.5)*8;pt+=`<circle cx="${x}" cy="${yv}" r="3.6" fill="#fff" opacity=".8"/>`}$('pv2').innerHTML=`<svg viewBox="0 0 300 80" preserveAspectRatio="none">${pt}<path d="${p}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`}
+route();prev();simulate();render();
+</script></main></body></html>
