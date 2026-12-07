@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HMWK — Poisson process; Parabola regression and R²</title>
+<title>HMWK — Poisson process; Parabola regression and R²; Cauchy–Schwarz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f1e7;--fg:#1e2230;--mut:#625f57;--card:#fffcf5;--bd:#e4dccb;--ac:#0b6b6b;--ac2:#c27a0e;--hi:#b5391c;--btn:#fff;--soft:rgba(11,107,107,.08);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
 :root[data-theme="dark"]{--bg:#13161d;--fg:#ece7da;--mut:#a29d90;--card:#1a1e27;--bd:#2f3440;--ac:#4fc0b8;--ac2:#e0a24a;--hi:#ff8f6b;--btn:#0d1a1a;--soft:rgba(79,192,184,.12)}
@@ -111,19 +111,22 @@ svg text{font-family:var(--sans);font-size:10px;fill:var(--mut)}svg{filter:none}
 
 .lg i.sw{border:0;width:14px;height:14px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:5px}
 textarea{min-height:100px}.tag{display:inline-block;background:var(--soft);border-radius:8px;padding:1px 8px;font-family:var(--mono);font-size:.82rem}
+#csr th,#cgt th,#h3t th{text-transform:none;letter-spacing:0;font-size:.8rem}
 </style></head><body><main>
-<div class="nav" id="topnav"><a href="#home" data-v="home">Home</a><a href="#ex1" data-v="ex1">Exercise 1 · Poisson process</a><a href="#ex2" data-v="ex2">Exercise 2 · Parabola and R²</a></div>
+<div class="nav" id="topnav"><a href="#home" data-v="home">Home</a><a href="#ex1" data-v="ex1">Exercise 1 · Poisson process</a><a href="#ex2" data-v="ex2">Exercise 2 · Parabola and R²</a><a href="#ex3" data-v="ex3">Exercise 3 · Cauchy–Schwarz</a></div>
 
 <section id="v-home">
-<div class="hero big" style="--g1:#4f46e5;--g2:#db2777"><span class="badge">Homework · Probability and statistics</span><h1>Poisson process, and regression with a parabola</h1>
-<p>Exercise 1 simulates a Poisson process and compares the empirical distributions of arrival and interarrival times with the theory, which it also proves. Exercise 2 fits a parabola by least squares and studies when the coefficient of determination R² equals the squared Pearson correlation.</p></div>
+<div class="hero big" style="--g1:#4f46e5;--g2:#db2777"><span class="badge">Homework · Probability and statistics</span><h1>Poisson process, regression with a parabola, and the Cauchy–Schwarz inequality</h1>
+<p>Exercise 1 simulates a Poisson process and compares the empirical distributions of arrival and interarrival times with the theory, which it also proves. Exercise 2 fits a parabola by least squares and studies when the coefficient of determination R² equals the squared Pearson correlation. Exercise 3 proves the Cauchy–Schwarz inequality, which keeps the correlation r between −1 and 1, and its generalisation, Hölder's inequality.</p></div>
 <div class="home">
 <a class="tile" data-n="1" href="#ex1" style="--a:#0891b2;--b:#6d5ae6"><span class="k">Exercise 1</span><b>Simulating a Poisson process</b><span>Three ways of simulating it, interarrival times against the exponential law, arrival times against the Gamma law, counts against the Poisson law, and the proofs.</span><div class="pv" id="pv1"></div><em>Open exercise 1 →</em></a>
-<a class="tile" data-n="2" href="#ex2" style="--a:#e2457a;--b:#f08a24"><span class="k">Exercise 2</span><b>Parabola regression and R²</b><span>Least squares with y = ax² + bx + c, the decomposition D<sub>y</sub> = D<sub>R</sub> + D<sub>E</sub>, and when R² coincides with r².</span><div class="pv" id="pv2"></div><em>Open exercise 2 →</em></a></div>
+<a class="tile" data-n="2" href="#ex2" style="--a:#e2457a;--b:#f08a24"><span class="k">Exercise 2</span><b>Parabola regression and R²</b><span>Least squares with y = ax² + bx + c, the decomposition D<sub>y</sub> = D<sub>R</sub> + D<sub>E</sub>, and when R² coincides with r².</span><div class="pv" id="pv2"></div><em>Open exercise 2 →</em></a>
+<a class="tile" data-n="3" href="#ex3" style="--a:#2ea36b;--b:#0891b2"><span class="k">Exercise 3</span><b>Cauchy–Schwarz and Hölder</b><span>|x·y| ≤ ‖x‖‖y‖: two proofs, the equality case, why it normalises r, and Hölder's inequality proved through Young's inequality.</span><div class="pv" id="pv3"><svg viewBox="0 0 300 80" preserveAspectRatio="none"><line x1="20" y1="70" x2="290" y2="70" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><line x1="20" y1="70" x2="260" y2="70" stroke="#fff" stroke-width="3"/><line x1="20" y1="70" x2="190" y2="12" stroke="#fff" stroke-width="3"/><line x1="190" y1="12" x2="190" y2="70" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/><circle cx="190" cy="70" r="5" fill="#fff"/></svg></div><em>Open exercise 3 →</em></a></div>
 <div class="card" style="--cc:var(--c1)"><h2>Key results</h2>
 <div class="f">Poisson process: interarrival times W<sub>i</sub> ~ Exp(λ) i.i.d.; arrival times T<sub>n</sub> ~ Gamma(n, λ); N(t) ~ Poisson(λt)</div>
 <div class="f">Least squares: D<sub>y</sub> = D<sub>R</sub> + D<sub>E</sub>,  R² = D<sub>R</sub>/D<sub>y</sub> = corr(y, ŷ)²;  R²<sub>parabola</sub> = r² + (1 − r²)·ρ²<sub>y,x²·x</sub></div>
-<p class="mut" style="margin-bottom:0">Each exercise also has its own address, ending in #ex1 and #ex2.</p></div>
+<div class="f">Cauchy–Schwarz: |x·y| ≤ ‖x‖‖y‖ ⇒ −1 ≤ r ≤ 1;  Hölder: Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub> with 1/p + 1/q = 1</div>
+<p class="mut" style="margin-bottom:0">Each exercise also has its own address, ending in #ex1, #ex2 and #ex3.</p></div>
 </section>
 
 <section id="v-ex1" hidden>
@@ -229,12 +232,72 @@ The two coincide <b>if and only if the partial correlation is 0</b>, that is, if
 <p class="cap">Try the simulated dataset: set the curvature a to 0 and R² − r² becomes tiny (only sampling noise in the fit); increase |a| and the gap grows.</p></div>
 </section>
 
+<section id="v-ex3" hidden>
+<div class="hero" style="--g1:#2ea36b;--g2:#0891b2"><span class="badge">Exercise 3</span><h1>The Cauchy–Schwarz inequality, and Hölder's inequality</h1><p>The inequality |x·y| ≤ ‖x‖‖y‖ is what keeps the Pearson correlation r between −1 and 1. We prove it in two ways, find when equality holds, apply it to r, and then prove its generalisation, Hölder's inequality.</p></div>
+
+<div class="card" style="--cc:var(--c5)"><h2>What this page answers</h2>
+<ol><li><b>Proof of the Cauchy–Schwarz inequality</b>, with the equality case — section 1.</li>
+<li><b>Why it gives the normalisation of r</b> (−1 ≤ r ≤ 1, and r = ±1 only for points on a line) — section 2.</li>
+<li>A geometric picture and a numerical check — section 3.</li>
+<li><b>Optional: Hölder's inequality</b>, its proof and a numerical check — sections 4 and 5.</li></ol></div>
+
+<div class="card" style="--cc:var(--c2)"><h2><i>1</i>Statement and proof</h2>
+<div class="step" style="--tc:var(--c2)"><b>Statement.</b> For x, y ∈ ℝ<sup>n</sup>, with x·y = Σ x<sub>i</sub>y<sub>i</sub> and ‖x‖ = √(x·x),
+<div class="f">|x·y| ≤ ‖x‖ ‖y‖</div>
+with equality if and only if x and y are linearly dependent (one is a multiple of the other).</div>
+<div class="step" style="--tc:var(--c1)"><b>Proof 1 (discriminant).</b> If y = 0 both sides are 0. Otherwise, for every real t,
+<div class="f">0 ≤ ‖x − t·y‖² = ‖x‖² − 2t (x·y) + t² ‖y‖² =: p(t)</div>
+p is a quadratic polynomial in t with positive leading coefficient ‖y‖², and it is never negative, so it has at most one real root and its discriminant is not positive:
+<div class="f">Δ/4 = (x·y)² − ‖x‖² ‖y‖² ≤ 0  ⇒  |x·y| ≤ ‖x‖ ‖y‖. ∎</div></div>
+<div class="step" style="--tc:var(--c4)"><b>Equality case.</b> Δ = 0 exactly when p has a (double) root t<sub>0</sub>, that is ‖x − t<sub>0</sub>y‖ = 0, that is x = t<sub>0</sub>y. Conversely, if x = t<sub>0</sub>y then |x·y| = |t<sub>0</sub>|‖y‖² = ‖x‖‖y‖. In general the minimum of p is reached at t<sub>0</sub> = (x·y)/‖y‖² and equals ‖x‖² − (x·y)²/‖y‖², the squared distance of x from the line spanned by y: the inequality says that this distance is not negative.</div>
+<div class="step" style="--tc:var(--c3)"><b>Proof 2 (normalisation).</b> If x, y ≠ 0, put u = x/‖x‖ and v = y/‖y‖, two unit vectors. Then
+<div class="f">0 ≤ ‖u ∓ v‖² = ‖u‖² + ‖v‖² ∓ 2u·v = 2 ∓ 2u·v  ⇒  −1 ≤ u·v ≤ 1</div>
+and u·v = x·y/(‖x‖‖y‖), which is the claim. Componentwise this is |u<sub>i</sub>v<sub>i</sub>| ≤ (u<sub>i</sub>² + v<sub>i</sub>²)/2 summed over i: Σ|u<sub>i</sub>v<sub>i</sub>| ≤ (1 + 1)/2 = 1. Replacing (a² + b²)/2 by a<sup>p</sup>/p + b<sup>q</sup>/q is exactly the step that leads to Hölder's inequality (section 4).</div>
+<div class="step" style="--tc:var(--c5)"><b>Remarks.</b> The proofs use only the properties of a scalar product, so the inequality holds for every inner product. With random variables and ⟨X, Y⟩ = E[XY] it gives E[XY]² ≤ E[X²]E[Y²], and applied to X − E X and Y − E Y it gives |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>. It also makes the angle between two vectors well defined: cos θ = x·y/(‖x‖‖y‖) always lies in [−1, 1].</div></div>
+
+<div class="card" style="--cc:var(--c4)"><h2><i>2</i>The normalisation of r</h2>
+<div class="step" style="--tc:var(--c4)"><b>Centred vectors.</b> Let x̃ = (x<sub>1</sub> − x̄, …, x<sub>n</sub> − x̄) and ỹ = (y<sub>1</sub> − ȳ, …, y<sub>n</sub> − ȳ). Then x̃·ỹ = S<sub>xy</sub>, ‖x̃‖² = S<sub>xx</sub>, ‖ỹ‖² = S<sub>yy</sub>, and
+<div class="f">r = S<sub>xy</sub> / √(S<sub>xx</sub>S<sub>yy</sub>) = x̃·ỹ / (‖x̃‖‖ỹ‖) = cos θ</div>
+where θ is the angle between the centred vectors. Cauchy–Schwarz gives |S<sub>xy</sub>| ≤ √(S<sub>xx</sub>S<sub>yy</sub>), that is <b>−1 ≤ r ≤ 1</b>. Dividing the covariance by √(S<sub>xx</sub>S<sub>yy</sub>) (equivalently by s<sub>x</sub>s<sub>y</sub>) is exactly the normalisation that makes the bound equal to 1 and removes the units. (We assume that the x values are not all equal and the y values are not all equal, otherwise r is not defined.)</div>
+<div class="step" style="--tc:var(--c1)"><b>When r = ±1.</b> By the equality case, |r| = 1 if and only if ỹ = b·x̃ for some b, that is y<sub>i</sub> = ȳ + b(x<sub>i</sub> − x̄) for every i: <b>all points lie on a line</b>, increasing if r = 1 and decreasing if r = −1. At the other extreme r = 0 means that the centred vectors are orthogonal.</div>
+<div class="step" style="--tc:var(--c3)"><b>Link with regression.</b> Proof 1 with x̃ and ỹ is the least-squares problem for the line: p(b) = ‖ỹ − b·x̃‖² is the error deviance D<sub>E</sub> of the line through the means with slope b. Its minimum, at b = S<sub>xy</sub>/S<sub>xx</sub>, is
+<div class="f">min<sub>b</sub> ‖ỹ − b·x̃‖² = S<sub>yy</sub> − S<sub>xy</sub>²/S<sub>xx</sub> = S<sub>yy</sub>(1 − r²) ≥ 0</div>
+so 1 − r² = D<sub>E</sub>/D<sub>y</sub> is the share of variation that the line does not explain, and Cauchy–Schwarz is the statement that this share cannot be negative.</div>
+<div class="scroll"><table id="csr"></table></div>
+<p class="cap">The same four datasets used in this homework. In every case |S<sub>xy</sub>| ≤ √(S<sub>xx</sub>S<sub>yy</sub>); the bound is reached only by the exact line.</p></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>3</i>Geometric picture</h2>
+<p>Take x of length 2 along the horizontal axis and y of length ‖y‖ at angle θ. The scalar product is x·y = ‖x‖‖y‖cos θ, and |x·y|/‖x‖ is the length of the projection of y on the direction of x.</p>
+<div class="row"><label>Angle θ <input id="cth" type="range" min="0" max="180" value="50"></label><b id="cthv">50°</b><label>Length ‖y‖ <input id="cny" type="range" min="5" max="30" value="25"></label><b id="cnyv">2.5</b></div>
+<div class="two"><div id="cgeo"></div><div class="scroll"><table id="cgt"></table></div></div>
+<p class="cap">The dashed segment drops from the tip of y to the line of x. Cauchy–Schwarz says that a projection is never longer than the vector itself; the two are equal only at θ = 0° or 180°, when x and y are parallel.</p></div>
+
+<div class="card" style="--cc:var(--c3)"><h2><i>4</i>Optional: Hölder's inequality</h2>
+<div class="step" style="--tc:var(--c3)"><b>Statement.</b> Let p, q &gt; 1 be conjugate exponents, 1/p + 1/q = 1 (so q = p/(p − 1)), and ‖x‖<sub>p</sub> = (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup>. Then
+<div class="f">|x·y| ≤ Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub></div>
+For p = q = 2 this is Cauchy–Schwarz. In the limit p = 1, q = ∞ it reads Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>1</sub>·max<sub>i</sub>|y<sub>i</sub>|, which is immediate.</div>
+<div class="step" style="--tc:var(--c4)"><b>Lemma (Young's inequality).</b> For a, b ≥ 0,
+<div class="f">ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</div>
+<i>Proof.</i> If a = 0 or b = 0 there is nothing to prove. Otherwise, since ln is concave and 1/p + 1/q = 1,
+ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p)·ln a<sup>p</sup> + (1/q)·ln b<sup>q</sup> = ln a + ln b = ln(ab), and exp is increasing. Because ln is strictly concave, equality holds only when a<sup>p</sup> = b<sup>q</sup>. ∎ For p = q = 2 it is ab ≤ (a² + b²)/2, the inequality used in Proof 2.</div>
+<div class="step" style="--tc:var(--c2)"><b>Proof of Hölder.</b> The first inequality is the triangle inequality |Σx<sub>i</sub>y<sub>i</sub>| ≤ Σ|x<sub>i</sub>y<sub>i</sub>|. For the second, if x = 0 or y = 0 both sides are 0. Otherwise put a<sub>i</sub> = |x<sub>i</sub>|/‖x‖<sub>p</sub> and b<sub>i</sub> = |y<sub>i</sub>|/‖y‖<sub>q</sub>, so that Σa<sub>i</sub><sup>p</sup> = Σb<sub>i</sub><sup>q</sup> = 1. Apply Young to each i and add:
+<div class="f">Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) = Σ a<sub>i</sub>b<sub>i</sub> ≤ (1/p)Σa<sub>i</sub><sup>p</sup> + (1/q)Σb<sub>i</sub><sup>q</sup> = 1/p + 1/q = 1. ∎</div></div>
+<div class="step" style="--tc:var(--c1)"><b>Equality case.</b> Equality in Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub> holds if and only if a<sub>i</sub><sup>p</sup> = b<sub>i</sub><sup>q</sup> for every i, that is |y<sub>i</sub>|<sup>q</sup> is proportional to |x<sub>i</sub>|<sup>p</sup>. For example y<sub>i</sub> = sign(x<sub>i</sub>)|x<sub>i</sub>|<sup>p−1</sup> gives |y<sub>i</sub>|<sup>q</sup> = |x<sub>i</sub>|<sup>(p−1)q</sup> = |x<sub>i</sub>|<sup>p</sup>, and also equality in |x·y| ≤ Σ|x<sub>i</sub>y<sub>i</sub>|, since all the products x<sub>i</sub>y<sub>i</sub> are ≥ 0. For p = 2 this is again y proportional to x.</div>
+<div class="step" style="--tc:var(--c5)"><b>Version for random variables.</b> With expectations in place of sums the same proof gives E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>; with p = q = 2 it returns |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>.</div></div>
+
+<div class="card" style="--cc:var(--c5)"><h2><i>5</i>Numerical check of Hölder</h2>
+<p>We draw pairs of random vectors with independent standard normal components and compute the ratio Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>). Hölder says that it never exceeds 1; the equality case says that 1 is reached by y<sub>i</sub> = sign(x<sub>i</sub>)|x<sub>i</sub>|<sup>p−1</sup>.</p>
+<div class="row"><label>Exponent p <select id="h3p"><option>1.25</option><option>1.5</option><option selected>2</option><option>3</option><option>5</option></select></label><label>Dimension n <select id="h3n"><option>2</option><option selected>5</option><option>20</option><option>100</option></select></label><button id="h3b">New vectors</button></div>
+<div class="two"><div id="h3h"></div><div class="scroll"><table id="h3t"></table></div></div>
+<p class="cap">Histogram of the ratio for 2000 random pairs, on [0, 1]; the dark line marks the bound 1. With p = 2 the check is the Cauchy–Schwarz inequality.</p></div>
+</section>
+
 <script>
 const $=i=>document.getElementById(i);
 const fx=(v,d=4)=>!isFinite(v)?'—':Math.abs(v)>=1e5||(v!==0&&Math.abs(v)<1e-3)?v.toExponential(3):(+v.toPrecision(d+1))+'';
 const randn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
 function ticks(lo,hi,n=5){const st=(hi-lo)/n,p=10**Math.floor(Math.log10(st)),f=st/p,s=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(10));return o}
-const VIEWS=['home','ex1','ex2'];
+const VIEWS=['home','ex1','ex2','ex3'];
 function route(){const h=(location.hash||'').slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);[...(document.querySelectorAll?document.querySelectorAll('#topnav a'):[])].forEach(a=>a.className=a.dataset.v===v?'cur':'');if(typeof scrollTo==='function')scrollTo(0,0)}
 if(typeof addEventListener==='function')addEventListener('hashchange',route);
 function scatter(id,x,y,o){o=o||{};const W=480,H=o.h||320,ml=48,mr=12,mt=10,mb=38,px=(Math.max(...x)-Math.min(...x))*.06||1,py=(Math.max(...y)-Math.min(...y))*.08||1,xlo=Math.min(...x)-px,xhi=Math.max(...x)+px,ylo=o.ylo??Math.min(...y,...(o.curves||[]).flatMap(c=>c.f(xlo)).concat([1e9]))-py,yhi=o.yhi??Math.max(...y)+py;
@@ -319,4 +382,32 @@ function prev(){let s='<svg viewBox="0 0 300 80" preserveAspectRatio="none"><lin
  let p='M10 70';for(let i=0;i<=80;i++){const u=i/80;p+=`L${10+u*280} ${70-Math.sin(u*Math.PI)*58}`}$('pv1').innerHTML=s+`<path d="M10 40 L60 40 L60 30 L110 30 L110 20 L170 20 L170 12 L290 12" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/></svg>`;
  let q='';let pt='';for(let i=0;i<18;i++){const u=i/17,x=10+u*280,yv=70-(Math.sin(u*Math.PI)*52)+(r()-.5)*8;pt+=`<circle cx="${x}" cy="${yv}" r="3.6" fill="#fff" opacity=".8"/>`}$('pv2').innerHTML=`<svg viewBox="0 0 300 80" preserveAspectRatio="none">${pt}<path d="${p}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`}
 route();prev();simulate();render();
+/* ======================= Exercise 3 ======================= */
+const z0=v=>Math.abs(v)<1e-12?0:v;
+function csR(){const X10=[1,2,3,4,5,6,7,8,9,10],L=[['Cars: speed and distance',CX,CY],['Anscombe II',DATA.an2.x,DATA.an2.y],['y = x² on symmetric x',DATA.sq.x,DATA.sq.y],['Exact line y = 3 − 2x, x = 1 … 10',X10,X10.map(v=>3-2*v)]];
+ let s='<tr><th>Data</th><th>S<sub>xy</sub> = x̃·ỹ</th><th>√(S<sub>xx</sub>S<sub>yy</sub>) = ‖x̃‖‖ỹ‖</th><th>r</th><th>1 − r²</th></tr>';
+ for(const [nm,x,y] of L){const mx=mean(x),my=mean(y);let a=0,b=0,c=0;for(let i=0;i<x.length;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)**2;c+=(y[i]-my)**2}const r=a/Math.sqrt(b*c);
+  s+=`<tr><td>${nm}</td><td class="h">${fx(z0(a))}</td><td class="h">${fx(Math.sqrt(b*c))}</td><td class="h"><b>${fx(z0(r),6)}</b></td><td class="h">${fx(z0(1-r*r),6)}</td></tr>`}
+ $('csr').innerHTML=s}
+function csGeo(){const deg=+$('cth').value,th=deg*Math.PI/180,L=+$('cny').value/10;$('cthv').textContent=deg+'°';$('cnyv').textContent=L.toFixed(1);
+ const nx=2,y=[L*Math.cos(th),L*Math.sin(th)],dot=z0(nx*y[0]),pr=dot/nx,W=480,H=260,O=[240,215],k=58,P=(a,b)=>[O[0]+k*a,O[1]-k*b];
+ const [xx,xy]=P(nx,0),[yx,yy]=P(y[0],y[1]),[px]=P(pr,0);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Two vectors and the projection"><defs><marker id="cah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="10" fill="var(--card)" stroke="var(--bd)"/>`;
+ s+=`<line x1="20" y1="${O[1]}" x2="${W-20}" y2="${O[1]}" stroke="var(--bd)" stroke-width="1.2"/>`;
+ s+=`<line x1="${O[0]}" y1="${O[1]}" x2="${px}" y2="${O[1]}" stroke="var(--c3)" stroke-width="7" stroke-linecap="round" opacity=".55"/>`;
+ s+=`<line x1="${yx}" y1="${yy}" x2="${px}" y2="${O[1]}" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ const ar=26,ax=O[0]+ar*Math.cos(th),ay=O[1]-ar*Math.sin(th);s+=`<path d="M${O[0]+ar} ${O[1]} A${ar} ${ar} 0 0 0 ${ax} ${ay}" fill="none" stroke="var(--c4)" stroke-width="1.6"/><text x="${O[0]+ar*1.45*Math.cos(th/2)}" y="${O[1]-ar*1.45*Math.sin(th/2)+4}" text-anchor="middle">θ</text>`;
+ s+=`<line x1="${O[0]}" y1="${O[1]}" x2="${xx}" y2="${xy}" stroke="var(--c1)" stroke-width="3" marker-end="url(#cah)"/><text x="${xx+4}" y="${xy+16}">x</text>`;
+ s+=`<line x1="${O[0]}" y1="${O[1]}" x2="${yx}" y2="${yy}" stroke="var(--c2)" stroke-width="3" marker-end="url(#cah)"/><text x="${yx+(y[0]>=0?6:-14)}" y="${yy-6}">y</text>`;
+ s+=`<circle cx="${O[0]}" cy="${O[1]}" r="3" fill="var(--fg)"/><circle cx="${px}" cy="${O[1]}" r="3.5" fill="var(--c3)"/></svg>`;$('cgeo').innerHTML=s;
+ const ok=Math.abs(dot)<=nx*L+1e-12;
+ $('cgt').innerHTML=`<tr><th>Quantity</th><th>Value</th></tr><tr><td>x·y = ‖x‖‖y‖ cos θ</td><td class="h">${fx(dot)}</td></tr><tr><td>‖x‖ ‖y‖</td><td class="h">${fx(nx*L)}</td></tr><tr><td>|x·y| / (‖x‖‖y‖) = |cos θ|</td><td class="h"><b>${fx(Math.abs(dot)/(nx*L))}</b></td></tr><tr><td>Projection length |x·y|/‖x‖</td><td class="h">${fx(Math.abs(pr))}</td></tr><tr><td>Length of y</td><td class="h">${fx(L)}</td></tr><tr><td>|x·y| ≤ ‖x‖‖y‖</td><td class="h ${ok?'ok':'bad'}">${ok?(Math.abs(Math.abs(dot)-nx*L)<1e-9?'equality (parallel)':'✓ strict'):'✗'}</td></tr>`}
+function holder(){const p=+$('h3p').value,n=+$('h3n').value,q=p/(p-1),M=2000,R=[],nrm=(v,e)=>Math.pow(v.reduce((s,t)=>s+Math.abs(t)**e,0),1/e);let viol=0,mx=0,sm=0;
+ for(let k=0;k<M;k++){const x=[],y=[];for(let i=0;i<n;i++){x.push(randn());y.push(randn())}let s=0;for(let i=0;i<n;i++)s+=Math.abs(x[i]*y[i]);const r=s/(nrm(x,p)*nrm(y,q));R.push(r);sm+=r;if(r>1+1e-12)viol++;if(r>mx)mx=r}
+ const x=[];for(let i=0;i<n;i++)x.push(randn());const y=x.map(v=>Math.sign(v)*Math.abs(v)**(p-1));let d=0;for(let i=0;i<n;i++)d+=x[i]*y[i];const req=Math.abs(d)/(nrm(x,p)*nrm(y,q));
+ const nb=25,c=new Array(nb).fill(0);for(const r of R)c[Math.min(nb-1,Math.floor(r*nb))]++;const W=330,H=210,ml=10,mt=8,mb=26,pw=W-2*ml,ph=H-mt-mb,ym=Math.max(...c)*1.1,Y=v=>mt+ph-v/ym*ph,bw=pw/nb;
+ $('h3h').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of the Hölder ratio">`+c.map((v,i)=>`<rect x="${ml+i*bw+.4}" y="${Y(v)}" width="${bw-.8}" height="${mt+ph-Y(v)}" rx="2" fill="hsl(${140+i*4} 60% 48%)"/>`).join('')+`<line x1="${W-ml}" x2="${W-ml}" y1="${mt}" y2="${mt+ph}" stroke="var(--fg)" stroke-width="2.2"/><line x1="${ml}" x2="${W-ml}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--mut)"/><text x="${ml}" y="${H-8}">0</text><text x="${W-ml}" y="${H-8}" text-anchor="end">1</text></svg>`;
+ $('h3t').innerHTML=`<tr><th>Ratio Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>)</th><th>Value</th></tr><tr><td>Exponents</td><td class="h">p = ${p}, q = ${fx(q)}${p===2?' (Cauchy–Schwarz)':''}</td></tr><tr><td>Random pairs</td><td class="h">${M}, n = ${n}</td></tr><tr><td>Mean ratio</td><td class="h">${fx(sm/M)}</td></tr><tr><td>Largest ratio observed</td><td class="h"><b>${fx(mx,6)}</b></td></tr><tr><td>Pairs with ratio &gt; 1</td><td class="h ${viol?'bad':'ok'}">${viol}</td></tr><tr><td>Equality vector y<sub>i</sub> = sign(x<sub>i</sub>)|x<sub>i</sub>|<sup>p−1</sup></td><td class="h"><b>${fx(req,8)}</b></td></tr>`}
+$('cth').oninput=csGeo;$('cny').oninput=csGeo;['h3p','h3n'].forEach(i=>$(i).onchange=holder);$('h3b').onclick=holder;
+csR();csGeo();holder();
 </script></main></body></html>
