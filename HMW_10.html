@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HMWK — GBM and Ornstein–Uhlenbeck; Multinomial to Poisson; Markov and Chebyshev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f1e7;--fg:#1e2230;--mut:#625f57;--card:#fffcf5;--bd:#e4dccb;--ac:#0b6b6b;--ac2:#c27a0e;--hi:#b5391c;--btn:#fff;--soft:rgba(11,107,107,.08);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+:root[data-theme="dark"]{--bg:#13161d;--fg:#ece7da;--mut:#a29d90;--card:#1a1e27;--bd:#2f3440;--ac:#4fc0b8;--ac2:#e0a24a;--hi:#ff8f6b;--btn:#0d1a1a;--soft:rgba(79,192,184,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161d;--fg:#ece7da;--mut:#a29d90;--card:#1a1e27;--bd:#2f3440;--ac:#4fc0b8;--ac2:#e0a24a;--hi:#ff8f6b;--btn:#0d1a1a;--soft:rgba(79,192,184,.12)}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 14px 70px}
+.hero{border-left:6px solid var(--ac);padding:4px 0 6px 20px;margin:14px 0 22px}
+.hero h1{margin:4px 0 8px;font:700 2rem/1.18 var(--serif);letter-spacing:-.01em}.hero p{margin:0;color:var(--mut);max-width:64ch}
+.hero .badge{display:block;color:var(--ac);font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h2{font:700 1.3rem/1.25 var(--serif);margin:0 0 6px;display:flex;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--bd)}h2 i{font:italic 700 1.5rem var(--serif);color:var(--ac2);flex:none;min-width:1.1em}
+h3{font-size:.95rem;margin:14px 0 4px}
+p,li{max-width:72ch}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:18px;margin:14px 0;box-shadow:0 1px 0 var(--bd)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.col{flex:1;min-width:250px}
+label{font-size:.85rem;color:var(--mut)}input,select,textarea,button{font:inherit;padding:7px 11px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--fg)}
+input[type=range]{padding:0;accent-color:var(--ac)}input[type=number]{width:74px}textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:.85rem}
+button{cursor:pointer;background:var(--ac);color:var(--btn);border:0;transition:transform .1s}button:active{transform:scale(.96)}button.sec{background:var(--soft);color:var(--ac);font-weight:600}
+button.on{background:var(--ac);color:var(--btn)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+code,.mono{font-family:var(--mono);font-size:.84em}code{background:var(--soft);padding:1px 6px;border-radius:5px}
+.mono{word-break:break-all}svg{max-width:100%;height:auto}
+.hist{display:flex;align-items:flex-end;gap:3px;height:90px;border-bottom:1px solid var(--mut);margin-top:6px}
+.hist div{flex:1;background:var(--ac);min-width:6px;border-radius:3px 3px 0 0}
+.lbl{display:flex;gap:3px;font-size:.62rem;color:var(--mut)}.lbl span{flex:1;text-align:center;min-width:6px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.stat div{background:var(--soft);border-radius:10px;padding:10px}.stat b{display:block;font:700 1.35rem var(--serif);color:var(--ac)}.stat span{font-size:.78rem;color:var(--mut)}
+.pill{display:inline-block;font-size:.72rem;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--ac);font-weight:600}
+.bit{display:inline-block;width:1.3em;text-align:center;border-radius:4px;font-family:var(--mono)}.bit.d{background:var(--hi);color:#fff}
+.out{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0}
+@media print{body{background:#fff}.card{break-inside:avoid;box-shadow:none}button{display:none}}
+
+
+:root{--c1:#7c3aed;--c2:#06b6d4;--c3:#f97316;--c4:#ec4899;--c5:#22c55e}
+[hidden]{display:none!important}
+.hero{border:0;border-radius:18px;padding:26px 24px;background:linear-gradient(120deg,#6d28d9,#db2777,#f59e0b,#06b6d4,#6d28d9);background-size:300% 300%;animation:shift 14s ease infinite;box-shadow:0 14px 34px -14px #7c3aed;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14);animation:float 9s ease-in-out infinite}.hero:before{width:150px;height:150px;right:-30px;top:-40px}.hero:after{width:90px;height:90px;right:120px;bottom:-30px;animation-delay:-4s}
+.hero h1,.hero p{color:#fff;position:relative}.hero p{opacity:.93}.hero .badge{display:inline-block;color:#fff;background:rgba(255,255,255,.22);padding:2px 12px;border-radius:99px;position:relative}
+@keyframes shift{50%{background-position:100% 50%}}@keyframes float{50%{transform:translate(-14px,16px)}}
+.card{border-top:4px solid var(--cc,var(--bd));border-radius:10px;animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+h2 i{color:var(--cc,var(--ac2))}
+button{background:linear-gradient(135deg,var(--c1),var(--c4));color:#fff;transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px var(--c1)}button.sec{background:var(--soft);color:var(--c1)}
+a{color:var(--c1);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.nav a{background:var(--soft);padding:4px 14px;border-radius:99px;font-size:.88rem}.nav a.cur{background:linear-gradient(135deg,var(--c1),var(--c4));color:#fff}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.tile{display:block;border-radius:16px;padding:22px;color:#fff!important;text-decoration:none!important;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 26px -14px var(--a);transition:transform .25s,box-shadow .25s;animation:rise .7s both}
+.tile:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 20px 34px -16px var(--a)}.tile b{display:block;font:800 1.5rem/1.2 var(--serif);margin:6px 0}.tile span{opacity:.92;font-size:.95rem}.tile em{font-style:normal;display:inline-block;margin-top:12px;background:rgba(255,255,255,.25);padding:3px 14px;border-radius:99px;font-weight:700}
+td.h{text-align:center;font-variant-numeric:tabular-nums}.mono,td.mono{font-variant-numeric:tabular-nums}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.take div{border-left:5px solid var(--tc);background:var(--soft);border-radius:8px;padding:10px 12px;font-size:.92rem}.take b{color:var(--tc)}
+.step{border-left:5px solid var(--tc);background:var(--soft);border-radius:8px;padding:10px 14px;margin:10px 0}.step b{color:var(--tc)}.f{font-family:var(--mono);font-size:.95rem;margin:6px 0;line-height:1.7}
+pre{background:#14161f;color:#e8eaf3;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:.85rem;line-height:1.55}pre .hl{background:rgba(236,72,153,.28);display:inline-block;width:100%;border-radius:3px}pre .cm{color:#8b93b0}
+.h2{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--mut);margin-top:6px}.h2>div{flex:1;border-radius:3px 3px 0 0;transition:height .8s cubic-bezier(.2,.8,.2,1);min-width:3px}
+.mk{position:absolute;top:0;bottom:0;border-left:2px solid;pointer-events:none}.mk.d{border-left-style:dashed}
+.lg span{display:inline-block;margin-right:14px;font-size:.82rem}.lg i{display:inline-block;width:16px;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.ok{color:var(--c5);font-weight:700}.bad{color:var(--c3);font-weight:700}
+svg text{font-family:var(--mono);font-size:9px;fill:var(--mut)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.pt{opacity:0;animation:fade .5s 1.6s forwards}@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.pt{opacity:1}}
+.hero.big{padding:40px 28px 34px;min-height:230px}.hero.big h1{font-size:2.1rem;max-width:16ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative}.chips span{background:rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:3px 14px;font-size:.85rem;font-weight:600}
+#hd .dot{position:absolute;bottom:-30px;left:var(--x);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;font:700 .8rem var(--mono);animation:rise2 8s linear infinite;animation-delay:var(--d)}
+@keyframes rise2{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-300px) scale(1.1);opacity:0}}
+.tile .k{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:700}.tile .pv{background:rgba(255,255,255,.16);border-radius:12px;padding:10px;margin:14px 0 8px;height:96px;display:flex;align-items:flex-end;gap:3px}
+.tile .pv svg{width:100%;height:100%}.tile .pv i{flex:1;background:rgba(255,255,255,.88);border-radius:3px 3px 0 0;transform-origin:bottom;animation:pulse 2.2s ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes pulse{from{transform:scaleY(.82)}to{transform:scaleY(1)}}
+.loop{stroke-dasharray:1;stroke-dashoffset:1;animation:drawloop 4.5s ease-in-out infinite}@keyframes drawloop{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags u{text-decoration:none;font-size:.75rem;background:rgba(0,0,0,.18);border-radius:99px;padding:1px 10px}
+.flow2{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow2>div{flex:1 1 180px;border-top:5px solid var(--tc);background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.flow2 i{font:800 1.3rem var(--serif);font-style:normal;color:var(--tc)}.flow2 span{font-size:.88rem;color:var(--mut)}.flow2>em{align-self:center;font-style:normal;font-size:1.4rem;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.loop{stroke-dashoffset:0}#hd{display:none}}
+.hero{animation:none;background:linear-gradient(120deg,#6d28d9,#db2777 55%,#f59e0b);box-shadow:none}.hero:before,.hero:after{display:none}
+.hero.big{padding:28px 26px;min-height:0}.hero.big h1{font-size:1.9rem;max-width:none}
+.card,.tile{animation:none}.tile:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px var(--a)}.tile .pv i{animation:none}.loop{animation:none;stroke-dashoffset:0}
+
+.worse{color:#dc2626;font-weight:700}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}.cap{font-size:.88rem;color:var(--mut);margin:4px 0 0}
+textarea{min-height:100px}select,input[type=range],input[type=number]{max-width:100%}
+.nav a{white-space:nowrap}.home .tile .pv{height:80px}
+
+/* ---- visual refinement ---- */
+:root{--bg:#f7f5ef;--card:#fffefb;--bd:#e7e2d6;--fg:#1c2030;--mut:#666a7a;--soft:rgba(109,90,230,.075);--c1:#6d5ae6;--c2:#0ea5a0;--c3:#f08a24;--c4:#e2457a;--c5:#2ea36b;--serif:"Fraunces",Charter,Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151e;--card:#1a1d29;--bd:#2b2f40;--fg:#ecebe4;--mut:#a3a6b5;--soft:rgba(140,125,255,.12)}}
+body{font-family:var(--sans);background:radial-gradient(900px 420px at 8% -8%,rgba(109,90,230,.13),transparent 70%),radial-gradient(800px 380px at 100% 0,rgba(14,165,160,.12),transparent 70%),var(--bg);background-attachment:fixed}
+main{max-width:960px}
+#topnav{position:sticky;top:0;z-index:20;margin:0 -14px 16px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);flex-wrap:nowrap;overflow-x:auto}
+.nav a{border:1px solid var(--bd);background:var(--card);font-weight:500;font-size:.85rem;padding:5px 14px;color:var(--fg)}.nav a:hover{text-decoration:none;border-color:var(--c1)}
+.nav a.cur{background:linear-gradient(135deg,var(--c1),var(--c4));border-color:transparent;color:#fff}
+.hero{background:linear-gradient(130deg,var(--g1,#4f46e5),var(--g2,#db2777));border-radius:22px;padding:34px 30px;box-shadow:0 22px 40px -26px var(--g1,#4f46e5);position:relative;overflow:hidden;animation:none}
+.hero:before{display:block;content:"";position:absolute;width:260px;height:260px;right:-60px;top:-90px;border-radius:50%;background:rgba(255,255,255,.12);animation:none}
+.hero:after{display:block;content:"";position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(rgba(255,255,255,.28) 1.2px,transparent 1.2px);background-size:22px 22px;opacity:.45;-webkit-mask-image:linear-gradient(115deg,transparent 40%,#000);mask-image:linear-gradient(115deg,transparent 40%,#000);animation:none;width:auto;height:auto;right:0;bottom:0;top:0;left:0}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:2.25rem;line-height:1.15;letter-spacing:-.01em;max-width:none}.hero p{font-size:1rem;opacity:.95}.hero .badge{letter-spacing:.12em;font-size:.72rem;text-transform:uppercase;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--cc,var(--c1));border-top:1px solid var(--bd);border-radius:16px;padding:20px 22px;box-shadow:0 14px 30px -24px rgba(30,30,70,.55);animation:none}
+h2{font-family:var(--serif);font-weight:700;font-size:1.3rem;border-bottom:0;padding-bottom:2px;align-items:center}
+h2 i{font:600 .9rem var(--sans);font-style:normal;color:#fff;background:var(--cc,var(--c1));border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;min-width:28px}
+h3{font-family:var(--serif);font-size:1.02rem;margin:18px 0 4px}
+table{border-radius:12px;border:1px solid var(--bd);border-collapse:separate;border-spacing:0;overflow:hidden}
+th{background:var(--soft);text-transform:uppercase;font-size:.68rem;letter-spacing:.06em;color:var(--mut);border-bottom:1px solid var(--bd)}
+td{border-bottom:1px solid var(--bd)}tr:last-child td{border-bottom:0}tr:nth-child(even) td:not([style]){background:rgba(120,120,170,.045)}
+.f{background:var(--soft);border-left:4px solid var(--cc,var(--c1));border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.98rem}
+.step{border-left:5px solid var(--tc);background:var(--soft);border-radius:12px;padding:12px 16px}
+.out{background:var(--soft);border-left:4px solid var(--c2);border-radius:12px}
+button{border-radius:999px;padding:8px 18px;font-weight:600;font-size:.9rem;box-shadow:0 8px 16px -12px var(--c1)}button.sec{box-shadow:none;border:1px solid var(--bd)}
+select,input[type=number],textarea{border-radius:10px;border:1px solid var(--bd);background:var(--card)}input[type=range]{accent-color:var(--c1)}label{font-size:.88rem}
+svg text{font-family:var(--sans);font-size:10px;fill:var(--mut)}svg{filter:none}
+.home .tile{position:relative;overflow:hidden;border-radius:18px;padding:22px 22px 20px;animation:none}
+.tile:after{content:attr(data-n);position:absolute;right:14px;bottom:-22px;font:800 6.5rem var(--serif);opacity:.16;line-height:1;pointer-events:none}
+.tile:hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px var(--a)}.tile .pv{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:12px}
+.tile b{font-family:var(--serif)}.tile em{font-weight:600;border:1px solid rgba(255,255,255,.35)}
+
+.lg i.sw{border:0;width:14px;height:14px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:5px}
+.nav a{white-space:nowrap}.home .tile .pv{height:80px}
+</style></head><body><main>
+<div class="nav" id="topnav"><a href="#home" data-v="home">Home</a><a href="#processes" data-v="processes">1 · Stochastic processes</a><a href="#multinomial" data-v="multinomial">2 · Multinomial → Poisson</a><a href="#inequalities" data-v="inequalities">3 · Markov and Chebyshev</a></div>
+
+<section id="v-home">
+<div class="hero big" style="--g1:#4f46e5;--g2:#db2777"><span class="badge">Homework · Probability and statistics</span><h1>Stochastic processes, the Poisson limit, and tail inequalities</h1>
+<p>Three topics: simulating geometric Brownian motion and the Ornstein–Uhlenbeck process next to the Poisson process, showing that the multinomial distribution tends to independent Poisson laws, and proving Markov's and Chebyshev's inequalities.</p></div>
+<div class="home">
+<a class="tile" data-n="1" href="#processes" style="--a:#0891b2;--b:#6d5ae6"><span class="k">Part 1</span><b>Poisson, GBM and Ornstein–Uhlenbeck trajectories</b><span>The same simulation framework for jumps, exponential growth and mean reversion, with theoretical means and bands.</span><div class="pv" id="pv1"></div><em>Open →</em></a>
+<a class="tile" data-n="2" href="#multinomial" style="--a:#e2457a;--b:#f08a24"><span class="k">Part 2</span><b>The Poisson limit of the multinomial</b><span>Proof with fixed λ as n grows, and a simulation showing the distance to the Poisson law shrinking.</span><div class="pv" id="pv2"></div><em>Open →</em></a>
+<a class="tile" data-n="3" href="#inequalities" style="--a:#2ea36b;--b:#0891b2"><span class="k">Part 3</span><b>Markov's and Chebyshev's inequalities</b><span>Proofs for discrete and continuous distributions, and how loose or tight the bounds are.</span><div class="pv" id="pv3"></div><em>Open →</em></a></div>
+<div class="card" style="--cc:var(--c1)"><h2>Key results</h2>
+<div class="f">GBM: S<sub>t</sub> = S<sub>0</sub>·exp((μ − σ²/2)t + σW<sub>t</sub>);   OU: X<sub>t+dt</sub> = m + (X<sub>t</sub> − m)e<sup>−θdt</sup> + σ√((1 − e<sup>−2θdt</sup>)/(2θ))·Z</div>
+<div class="f">Multinomial(n; λ<sub>1</sub>/n, …, λ<sub>k</sub>/n, rest) → independent Poisson(λ<sub>1</sub>), …, Poisson(λ<sub>k</sub>) as n → ∞</div>
+<div class="f">Markov: P(X ≥ a) ≤ E[X]/a (X ≥ 0);   Chebyshev: P(|X − μ| ≥ kσ) ≤ 1/k²</div>
+<p class="mut" style="margin-bottom:0">Each part also has its own address, ending in #processes, #multinomial and #inequalities.</p></div>
+</section>
+
+<section id="v-processes" hidden>
+<div class="hero" style="--g1:#0891b2;--g2:#6d5ae6"><span class="badge">Part 1</span><h1>Poisson, geometric Brownian motion and Ornstein–Uhlenbeck</h1><p>The previous simulation produced a Poisson process from independent coin tosses on a fine time grid. Replacing the coin tosses by Gaussian increments gives two continuous processes with very different behaviour: one grows multiplicatively, the other is pulled back to a mean.</p></div>
+
+<div class="card" style="--cc:var(--c2)"><h2><i>1</i>One framework, three processes</h2>
+<p>All three are built on the same time grid t<sub>i</sub> = i·dt, from independent random increments. The only change is the increment and the update rule.</p>
+<div class="scroll"><table>
+<tr><th>Process</th><th>Increment</th><th>Update (exact over one step)</th><th>Model</th></tr>
+<tr><td><b>Poisson</b> (previous simulation)</td><td>Bernoulli(λ·dt): an event or not</td><td>N<sub>i+1</sub> = N<sub>i</sub> + B<sub>i</sub></td><td>counting process, jumps of size 1</td></tr>
+<tr><td><b>Geometric Brownian motion</b></td><td>Z<sub>i</sub> ~ N(0, 1), dW = √dt·Z<sub>i</sub></td><td>S<sub>i+1</sub> = S<sub>i</sub>·exp((μ − σ²/2)dt + σ·dW)</td><td>dS = μS dt + σS dW</td></tr>
+<tr><td><b>Ornstein–Uhlenbeck</b></td><td>Z<sub>i</sub> ~ N(0, 1)</td><td>X<sub>i+1</sub> = m + (X<sub>i</sub> − m)e<sup>−θdt</sup> + σ√((1 − e<sup>−2θdt</sup>)/(2θ))·Z<sub>i</sub></td><td>dX = θ(m − X)dt + σ dW</td></tr></table></div>
+<p class="cap">The GBM and OU updates are the exact solutions of the equations over one step, so there is no discretisation error (the Euler–Maruyama scheme would add dS ≈ μS·dt + σS·dW with an error that vanishes only as dt → 0). The factor −σ²/2 in the GBM exponent comes from Itô's formula: E[S<sub>t</sub>] = S<sub>0</sub>e<sup>μt</sup>, while the typical path grows at the lower rate μ − σ²/2.</p></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>2</i>Parameters and trajectories</h2>
+<div class="row"><label>Horizon T <input id="pT" type="range" min="1" max="10" step="1" value="5"></label><b id="pTv">5</b><label>Paths shown <input id="pk" type="range" min="2" max="20" value="8"></label><b id="pkv">8</b>
+<label><input type="checkbox" id="pc" checked> same Brownian shocks for GBM and OU</label><label><input type="checkbox" id="gl"> GBM on log scale</label><button id="pn">New paths</button></div>
+<div class="row"><b>Poisson</b><label>λ <input id="pl" type="range" min="1" max="10" step="0.5" value="3"></label><b id="plv">3</b>
+<b>GBM</b><label>μ <input id="gm" type="range" min="-20" max="40" value="10"></label><b id="gmv">0.10</b><label>σ <input id="gs" type="range" min="5" max="80" value="30"></label><b id="gsv">0.30</b></div>
+<div class="row"><b>OU</b><label>mean m = 100, start <input id="ox" type="range" min="40" max="160" value="70"></label><b id="oxv">70</b><label>speed θ <input id="ot" type="range" min="1" max="50" value="15"></label><b id="otv">1.5</b><label>σ <input id="os" type="range" min="2" max="40" value="15"></label><b id="osv">15</b></div>
+<div class="two"><div><b>Poisson process N(t)</b><div id="c1"></div></div><div><b>Geometric Brownian motion S(t)</b><div id="c2"></div></div></div>
+<div class="two"><div><b>Ornstein–Uhlenbeck X(t)</b><div id="c3"></div></div><div><b>All three, normalised by their value at time 0 or mean</b><div id="c4"></div><div class="lg"><span><i class="sw" style="background:var(--c2)"></i>Poisson N(t)/λt</span><span><i class="sw" style="background:var(--c3)"></i>GBM S(t)/S<sub>0</sub></span><span><i class="sw" style="background:var(--c4)"></i>OU X(t)/m</span></div></div></div>
+<p class="cap">Dashed line: theoretical mean. Shaded band: central 95% of the theoretical distribution at each time. The comparison panel shows one path of each process, scaled so that they share a vertical axis.</p></div>
+
+<div class="card" style="--cc:var(--c3)"><h2><i>3</i>Empirical and theoretical distributions at time T</h2>
+<p>From 3000 independent paths, the value at time T is compared with the theory: log-normal for GBM, normal for OU, Poisson for the counting process.</p>
+<div class="row"><div class="col"><b>Poisson: N(T)</b><div id="h1"></div></div><div class="col"><b>GBM: S(T) (log-normal)</b><div id="h2"></div></div><div class="col"><b>OU: X(T) (normal)</b><div id="h3"></div></div></div>
+<div class="scroll"><table id="tt"></table></div></div>
+
+<div class="card" style="--cc:var(--c4)"><h2><i>4</i>Comparing the trajectories</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Poisson process</th><th>Geometric Brownian motion</th><th>Ornstein–Uhlenbeck</th></tr>
+<tr><td>Paths</td><td>integer-valued, non-decreasing, piecewise constant with jumps</td><td>continuous, always positive</td><td>continuous, can take any real value</td></tr>
+<tr><td>Mean</td><td>λt (linear growth)</td><td>S<sub>0</sub>e<sup>μt</sup> (exponential)</td><td>m + (X<sub>0</sub> − m)e<sup>−θt</sup> (relaxes to m)</td></tr>
+<tr><td>Variance</td><td>λt</td><td>S<sub>0</sub>²e<sup>2μt</sup>(e<sup>σ²t</sup> − 1)</td><td>σ²(1 − e<sup>−2θt</sup>)/(2θ) → σ²/(2θ)</td></tr>
+<tr><td>Long-run behaviour</td><td>grows without bound</td><td>grows or decays exponentially; the typical path follows e<sup>(μ − σ²/2)t</sup>; no stationary law</td><td>stationary: N(m, σ²/(2θ)), whatever the start</td></tr>
+<tr><td>Fluctuations</td><td>relative size 1/√(λt) → 0</td><td>proportional to the level: spread grows with S</td><td>constant size around m, independent of the level</td></tr>
+<tr><td>Memory of the past</td><td>increments independent</td><td>log-returns independent</td><td>mean reversion: increments depend on the current distance from m</td></tr>
+<tr><td>Typical use</td><td>arrivals, claims, defaults</td><td>asset prices</td><td>interest rates, temperature, spreads</td></tr></table></div>
+<p><b>Reading the trajectories.</b> The Poisson path is a staircase that climbs along the line λt. The GBM paths fan out: shocks are multiplicative, so rises and falls scale with the current price and the distribution at a fixed time is skewed (the mean is above the median, e<sup>μT</sup> against e<sup>(μ−σ²/2)T</sup>). The OU paths start from their initial value and are quickly pulled to the mean m, then fluctuate around it with a stable spread; a larger θ means a faster return, a larger σ a wider cloud.</p></div>
+</section>
+
+<section id="v-multinomial" hidden>
+<div class="hero" style="--g1:#e2457a;--g2:#f08a24"><span class="badge">Part 2</span><h1>The Poisson distribution as the limit of the multinomial</h1><p>Spread n trials over several categories, each of which is rare: the counts in the rare categories become independent Poisson variables when n grows and the expected counts λ stay fixed.</p></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>1</i>Statement and proof</h2>
+<div class="step" style="--tc:var(--c1)"><b>Setting.</b> n independent trials, each falling into category i with probability p<sub>i</sub> = λ<sub>i</sub>/n for i = 1, …, k, and into a last category (“everything else”) with probability 1 − Λ/n, where Λ = λ<sub>1</sub> + … + λ<sub>k</sub> and the λ<sub>i</sub> are fixed. Let X<sub>i</sub> be the number of trials in category i: (X<sub>1</sub>, …, X<sub>k</sub>) is multinomial, and E[X<sub>i</sub>] = λ<sub>i</sub> for every n.</div>
+<div class="step" style="--tc:var(--c2)"><b>Claim.</b> For every fixed (x<sub>1</sub>, …, x<sub>k</sub>) of non-negative integers,
+<div class="f">P(X<sub>1</sub> = x<sub>1</sub>, …, X<sub>k</sub> = x<sub>k</sub>) → Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>x<sub>i</sub></sup>/x<sub>i</sub>!   as n → ∞</div>
+so the limit is a vector of <b>independent</b> Poisson(λ<sub>i</sub>) variables.</div>
+<div class="step" style="--tc:var(--c3)"><b>Proof.</b> Put s = x<sub>1</sub> + … + x<sub>k</sub> (fixed, with n ≥ s). The multinomial probability is
+<div class="f">P = n! / (x<sub>1</sub>! ⋯ x<sub>k</sub>! (n − s)!) · Π<sub>i</sub> (λ<sub>i</sub>/n)<sup>x<sub>i</sub></sup> · (1 − Λ/n)<sup>n−s</sup></div>
+Rewrite it as
+<div class="f">P = [ n(n − 1)⋯(n − s + 1) / n<sup>s</sup> ] · Π<sub>i</sub> (λ<sub>i</sub><sup>x<sub>i</sub></sup>/x<sub>i</sub>!) · (1 − Λ/n)<sup>n</sup> · (1 − Λ/n)<sup>−s</sup></div>
+and look at the limit of each factor as n → ∞:
+<br>• n(n − 1)⋯(n − s + 1)/n<sup>s</sup> = Π<sub>j=0</sub><sup>s−1</sup>(1 − j/n) → 1, a product of a fixed number s of factors tending to 1;
+<br>• (1 − Λ/n)<sup>n</sup> → e<sup>−Λ</sup>, the classical limit;
+<br>• (1 − Λ/n)<sup>−s</sup> → 1, since s is fixed.
+<br>Hence P → e<sup>−Λ</sup> Π<sub>i</sub> λ<sub>i</sub><sup>x<sub>i</sub></sup>/x<sub>i</sub>! = Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>x<sub>i</sub></sup>/x<sub>i</sub>!, because e<sup>−Λ</sup> = Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>. ∎</div>
+<div class="step" style="--tc:var(--c4)"><b>Special case and remarks.</b> With k = 1 the multinomial is the binomial: Binomial(n, λ/n) → Poisson(λ), the “law of rare events”. Convergence of the probability mass function at every point implies convergence in distribution, and by Scheffé's lemma also in total variation. Le Cam's inequality quantifies the speed for the binomial: TV(Binomial(n, λ/n), Poisson(λ)) ≤ λ²/n. The covariance of the multinomial counts is Cov(X<sub>i</sub>, X<sub>j</sub>) = −n·p<sub>i</sub>p<sub>j</sub> = −λ<sub>i</sub>λ<sub>j</sub>/n → 0: the weak negative dependence (a trial in category i cannot be in category j) disappears in the limit. Conversely, independent Poisson variables conditioned on their total are multinomial.</div></div>
+
+<div class="card" style="--cc:var(--c2)"><h2><i>2</i>Simulation</h2>
+<p>Two rare categories with expected counts λ<sub>1</sub> and λ<sub>2</sub>. For the chosen n, 3000 multinomial samples are drawn (n independent trials each). Bars: simulated distribution of X<sub>1</sub>. Black line: the exact Binomial(n, λ<sub>1</sub>/n). Dots: the Poisson(λ<sub>1</sub>) limit.</p>
+<div class="row"><label>λ<sub>1</sub> <input id="l1" type="range" min="1" max="10" step="0.5" value="3"></label><b id="l1v">3</b><label>λ<sub>2</sub> <input id="l2" type="range" min="1" max="10" step="0.5" value="2"></label><b id="l2v">2</b><label>n <select id="nn"><option>8</option><option>10</option><option>20</option><option selected>50</option><option>100</option><option>500</option><option>2000</option><option>5000</option></select></label><button id="mr">New simulation</button></div>
+<div class="two"><div id="mh"></div><div class="scroll"><table id="mt"></table></div></div></div>
+
+<div class="card" style="--cc:var(--c3)"><h2><i>3</i>The distance to the Poisson law as n grows</h2>
+<p>Total variation distance TV = ½ Σ |P − Q| between the exact multinomial probabilities and the Poisson limit, computed exactly (not by simulation): for X<sub>1</sub> alone, and for the pair (X<sub>1</sub>, X<sub>2</sub>) against the product of two Poisson laws.</p>
+<div id="tv"></div><div class="lg"><span><i class="sw" style="background:var(--c1)"></i>TV for X<sub>1</sub></span><span><i class="sw" style="background:var(--c4)"></i>TV for (X<sub>1</sub>, X<sub>2</sub>)</span><span><i class="sw" style="background:var(--mut)"></i>Le Cam bound λ<sub>1</sub>²/n</span></div>
+<div class="scroll"><table id="tvt"></table></div><p class="cap">The distance falls roughly like 1/n: doubling n halves it. This is why the Poisson law is a good approximation as soon as n is much larger than the expected counts.</p></div>
+</section>
+
+<section id="v-inequalities" hidden>
+<div class="hero" style="--g1:#2ea36b;--g2:#0891b2"><span class="badge">Part 3</span><h1>Markov's and Chebyshev's inequalities</h1><p>Two bounds on how far a random variable can be from its mean, using only its mean (Markov) or its mean and variance (Chebyshev), with no assumption on the shape of the distribution.</p></div>
+
+<div class="card" style="--cc:var(--c1)"><h2><i>1</i>Markov's inequality</h2>
+<div class="step" style="--tc:var(--c1)"><b>Statement.</b> If X ≥ 0 and a &gt; 0, then P(X ≥ a) ≤ E[X]/a.</div>
+<div class="step" style="--tc:var(--c2)"><b>Proof (any distribution).</b> For every outcome, X ≥ a·1<sub>{X ≥ a}</sub>: if X ≥ a the right side is a ≤ X, otherwise it is 0 ≤ X. Taking expectations, E[X] ≥ a·E[1<sub>{X ≥ a}</sub>] = a·P(X ≥ a). Dividing by a gives the claim. ∎</div>
+<div class="step" style="--tc:var(--c3)"><b>The same proof, written for each type of distribution.</b>
+<br><i>Discrete</i> (probability mass function p): E[X] = Σ<sub>x</sub> x·p(x) ≥ Σ<sub>x ≥ a</sub> x·p(x) ≥ a Σ<sub>x ≥ a</sub> p(x) = a·P(X ≥ a). The first step drops the non-negative terms with x &lt; a; the second uses x ≥ a on the remaining terms.
+<br><i>Continuous</i> (density f, f(x) = 0 for x &lt; 0): E[X] = ∫<sub>0</sub><sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> x f(x) dx ≥ a ∫<sub>a</sub><sup>∞</sup> f(x) dx = a·P(X ≥ a). The same two steps with an integral in place of the sum.</div>
+<div class="step" style="--tc:var(--c4)"><b>Tightness.</b> The bound cannot be improved in general: if X = a with probability p and X = 0 otherwise, then E[X] = a·p and P(X ≥ a) = p = E[X]/a. More generally, if φ is non-negative and increasing, P(X ≥ a) ≤ E[φ(X)]/φ(a) (take φ(x) = x², or e<sup>tx</sup> for Chernoff bounds).</div></div>
+
+<div class="card" style="--cc:var(--c4)"><h2><i>2</i>Chebyshev's inequality</h2>
+<div class="step" style="--tc:var(--c4)"><b>Statement.</b> If X has mean μ and finite variance σ², then for every k &gt; 0, P(|X − μ| ≥ kσ) ≤ 1/k². Equivalently P(|X − μ| ≥ ε) ≤ σ²/ε².</div>
+<div class="step" style="--tc:var(--c2)"><b>Proof from Markov.</b> The variable Y = (X − μ)² is non-negative with E[Y] = σ². The events {|X − μ| ≥ ε} and {Y ≥ ε²} are the same, so by Markov P(|X − μ| ≥ ε) = P(Y ≥ ε²) ≤ E[Y]/ε² = σ²/ε². Put ε = kσ. ∎</div>
+<div class="step" style="--tc:var(--c3)"><b>Direct proof for a density f.</b> σ² = ∫(x − μ)² f(x) dx ≥ ∫<sub>|x − μ| ≥ ε</sub> (x − μ)² f(x) dx ≥ ε² ∫<sub>|x − μ| ≥ ε</sub> f(x) dx = ε²·P(|X − μ| ≥ ε). For a discrete variable replace the integrals by sums.</div>
+<div class="step" style="--tc:var(--c1)"><b>Tightness and extensions.</b> The three-point distribution X = −kσ, 0, +kσ with probabilities 1/(2k²), 1 − 1/k², 1/(2k²) has mean 0, variance σ² and P(|X| ≥ kσ) = 1/k²: equality. The one-sided Cantelli inequality P(X − μ ≥ a) ≤ σ²/(σ² + a²) is sharper on one side. Chebyshev is the engine of the weak law of large numbers: P(|X̄<sub>n</sub> − μ| ≥ ε) ≤ σ²/(nε²) → 0.</div></div>
+
+<div class="card" style="--cc:var(--c2)"><h2><i>3</i>How good are the bounds?</h2>
+<p>Choose a distribution. The charts compare the true probability (coloured) with the bound (dashed) on a logarithmic scale. Markov is applied to a non-negative variable, with a = c·E[X]; Chebyshev to the deviation from the mean, with threshold kσ.</p>
+<div class="row"><label>Distribution <select id="dd"><option value="exp">Exponential(1)</option><option value="unif">Uniform(0, 1)</option><option value="norm">Normal(0, 1) (Markov applied to |Z|)</option><option value="pois">Poisson(3)</option><option value="par">Pareto(α = 3, minimum 1)</option><option value="ext">Extremal two- and three-point laws (tight)</option></select></label><button id="mc" class="sec">Check by simulation (200 000 draws)</button></div>
+<div class="two"><div><b>Markov: P(X ≥ c·E[X]) against 1/c</b><div id="m1"></div></div><div><b>Chebyshev: P(|X − μ| ≥ kσ) against 1/k²</b><div id="m2"></div></div></div>
+<div class="lg"><span><i class="sw" style="background:var(--c2)"></i>true probability</span><span><i class="sw" style="background:var(--c3)"></i>bound</span></div>
+<div class="two"><div class="scroll"><table id="t1"></table></div><div class="scroll"><table id="t2"></table></div></div><div id="mco" class="out" hidden></div>
+<p class="cap">The bounds always hold, but they are often loose: for the normal law, P(|Z| ≥ 2) = 0.0455 while Chebyshev only guarantees 0.25. They are useful because they need so little information, and they are attained by the extremal distributions.</p></div>
+</section>
+
+<script>
+const $=i=>document.getElementById(i);
+const fx=(v,d=4)=>!isFinite(v)?'—':v===0?'0':Math.abs(v)>=1e5||Math.abs(v)<1e-3?v.toExponential(2):(+v.toPrecision(d))+'';
+const randn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+function ticks(lo,hi,n=5){const st=(hi-lo)/n,p=10**Math.floor(Math.log10(st)),f=st/p,s=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(10));return o}
+function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const Phi=z=>.5*(1+erf(z/Math.SQRT2)),erfc=x=>1-erf(x);
+const LG=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function lgamma(z){if(z<.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);z-=1;let x=.99999999999980993;for(let i=0;i<8;i++)x+=LG[i]/(z+i+1);const t=z+7.5;return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x)}
+const VIEWS=['home','processes','multinomial','inequalities'];
+function route(){const h=(location.hash||'').slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);[...(document.querySelectorAll?document.querySelectorAll('#topnav a'):[])].forEach(a=>a.className=a.dataset.v===v?'cur':'');if(typeof scrollTo==='function')scrollTo(0,0)}
+if(typeof addEventListener==='function')addEventListener('hashchange',route);
+/* ---------- generic charts ---------- */
+function llchart(S,o){o=o||{};const W=470,H=250,ml=52,mr=12,mt=10,mb=30,fl=o.fl||1e-6,xs=S.flatMap(s=>s.pts.map(p=>p[0])),x0=Math.log10(Math.min(...xs)),x1=Math.log10(Math.max(...xs)),ys=S.flatMap(s=>s.pts.map(p=>Math.max(p[1],fl)));
+ const lo=Math.floor(Math.log10(Math.min(...ys))),hi=Math.max(Math.ceil(Math.log10(Math.max(...ys))),lo+1),X=x=>ml+(Math.log10(x)-x0)/(x1-x0)*(W-ml-mr),Y=y=>mt+(hi-Math.log10(Math.max(y,fl)))/(hi-lo)*(H-mt-mb);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" rx="10" fill="var(--card)" stroke="var(--bd)"/>`;
+ for(let l=lo;l<=hi;l+=Math.ceil((hi-lo)/6))s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(10**l)}" y2="${Y(10**l)}" stroke="var(--bd)" stroke-width=".7"/><text x="${ml-5}" y="${Y(10**l)+3}" text-anchor="end">1e${l}</text>`;
+ (o.xt||[]).forEach(t=>s+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle">${t}</text>`);s+=`<text x="${W/2}" y="${H-1}" text-anchor="middle">${o.xl||''}</text>`;
+ S.forEach(q=>{s+=`<polyline fill="none" stroke="${q.c}" stroke-width="${q.d?1.8:2.8}" stroke-linecap="round" ${q.d?'stroke-dasharray="6 4"':''} points="${q.pts.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ')}"/>`+(q.d?'':q.pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${q.c}" stroke="var(--card)" stroke-width="1"/>`).join(''))});return s+'</svg>'}
+function histo(vals,lo,hi,nb,cdf,h0){const c=new Array(nb).fill(0),w=(hi-lo)/nb,N=vals.length;for(const v of vals){const i=Math.floor((v-lo)/w);if(i>=0&&i<nb)c[i]++}
+ const ex=c.map((_,i)=>N*(cdf(lo+(i+1)*w)-cdf(lo+i*w))),ym=Math.max(...c,...ex)*1.1,W=300,H=190,ml=8,mt=8,mb=24,pw=W-2*ml,ph=H-mt-mb,Y=v=>mt+ph-v/ym*ph,bw=pw/nb;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram">`+c.map((v,i)=>`<rect x="${ml+i*bw+.4}" y="${Y(v)}" width="${bw-.8}" height="${mt+ph-Y(v)}" rx="2" fill="hsl(${h0+i*3} 75% 58%)"/>`).join('')+`<polyline fill="none" stroke="var(--fg)" stroke-width="2.2" opacity=".8" points="${ex.map((v,i)=>`${ml+(i+.5)*bw},${Y(v)}`).join(' ')}"/><line x1="${ml}" x2="${W-ml}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--mut)"/><text x="${ml}" y="${H-8}">${+lo.toFixed(1)}</text><text x="${W-ml}" y="${H-8}" text-anchor="end">${+hi.toFixed(1)}</text></svg>`}
+function pmfBars(emp,exact,pois,w0){const K=emp.length,ym=Math.max(...emp,...(exact||[0]),...pois)*1.12,W=w0||330,H=210,ml=8,mt=8,mb=24,pw=W-2*ml,ph=H-mt-mb,Y=v=>mt+ph-v/ym*ph,bw=pw/K;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribution of counts">`+emp.map((v,k)=>`<rect x="${ml+k*bw+.6}" y="${Y(v)}" width="${bw-1.2}" height="${mt+ph-Y(v)}" rx="2" fill="hsl(${20+k*8} 75% 58%)"/>`).join('')+(exact?`<polyline fill="none" stroke="var(--fg)" stroke-width="2" points="${exact.map((v,k)=>`${ml+(k+.5)*bw},${Y(v)}`).join(' ')}"/>`:'')+pois.map((v,k)=>`<circle cx="${ml+(k+.5)*bw}" cy="${Y(v)}" r="3.6" fill="none" stroke="var(--c1)" stroke-width="2"/>`).join('')+`<line x1="${ml}" x2="${W-ml}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--mut)"/><text x="${ml}" y="${H-8}">0</text><text x="${W-ml}" y="${H-8}" text-anchor="end">${K-1}</text></svg>`}
+/* ======================= Part 1 ======================= */
+const NS=400;
+function params(){return{T:+$('pT').value,K:+$('pk').value,lam:+$('pl').value,mu:+$('gm').value/100,sg:+$('gs').value/100,x0:+$('ox').value,th:+$('ot').value/10,so:+$('os').value,m:100,S0:100,same:$('pc').checked,log:$('gl').checked}}
+function pathChart(id,o){const W=470,H=250,ml=46,mr=10,mt=10,mb=28,T=o.T,tr=v=>o.log?Math.log10(Math.max(v,1e-6)):v;let lo=Infinity,hi=-Infinity;
+ o.paths.forEach(p=>{for(let i=0;i<p.length;i+=2){const w=tr(p[i]);lo=Math.min(lo,w);hi=Math.max(hi,w)}});const B=[];for(let i=0;i<=40;i++){const t=T*i/40,b=o.band(t);B.push([t,tr(b[0]),tr(b[1]),tr(o.mean(t))]);lo=Math.min(lo,tr(b[0]));hi=Math.max(hi,tr(b[1]))}
+ if(!o.log&&o.zero)lo=Math.min(lo,0);const pad=(hi-lo)*.04;lo-=pad;hi+=pad;const X=t=>ml+t/T*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trajectories"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" rx="10" fill="var(--card)" stroke="var(--bd)"/>`;
+ if(o.log){for(let k=Math.ceil(lo);k<=Math.floor(hi);k++)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--bd)" stroke-width=".7"/><text x="${ml-5}" y="${Y(k)+3}" text-anchor="end">${10**k}</text>`}
+ else ticks(lo,hi,5).forEach(v=>s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)" stroke-width=".7"/><text x="${ml-5}" y="${Y(v)+3}" text-anchor="end">${v}</text>`);
+ ticks(0,T,Math.min(T,5)).forEach(t=>s+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle">${t}</text>`);s+=`<text x="${W/2}" y="${H-1}" text-anchor="middle">time</text>`;
+ s+=`<path d="${B.map((b,i)=>(i?'L':'M')+X(b[0])+' '+Y(b[2])).join('')}${B.slice().reverse().map(b=>'L'+X(b[0])+' '+Y(b[1])).join('')}Z" fill="${o.col}" opacity=".13"/>`;
+ o.paths.forEach((p,j)=>{const st=o.step;let d='';for(let i=0;i<p.length;i+=2){const t=i*T/(p.length-1);d+=(i?'L':'M')+X(t)+' '+Y(tr(p[i]))}s+=`<path d="${d}" fill="none" stroke="hsl(${j*37+190} 70% 48%)" stroke-width="1.5" opacity=".85"/>`});
+ s+=`<path d="${B.map((b,i)=>(i?'L':'M')+X(b[0])+' '+Y(b[3])).join('')}" fill="none" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/>`;$(id).innerHTML=s+'</svg>'}
+let PS=null;
+function simProc(){const p=params(),dt=p.T/NS,sq=Math.sqrt(dt),e=Math.exp(-p.th*dt),su=p.so*Math.sqrt((1-e*e)/(2*p.th)),gd=(p.mu-p.sg*p.sg/2)*dt,gs=p.sg*sq,pr=p.lam*dt;
+ for(const [k,v] of [['pTv',p.T],['pkv',p.K],['plv',p.lam],['gmv',p.mu.toFixed(2)],['gsv',p.sg.toFixed(2)],['oxv',p.x0],['otv',p.th.toFixed(1)],['osv',p.so]])$(k).textContent=v;
+ const NP=[],GP=[],OP=[];for(let j=0;j<p.K;j++){const n=[0],g=[p.S0],o=[p.x0];for(let i=0;i<NS;i++){const z=randn(),z2=p.same?z:randn();n.push(n[i]+(Math.random()<pr?1:0));g.push(g[i]*Math.exp(gd+gs*z));o.push(p.m+(o[i]-p.m)*e+su*z2)}NP.push(n);GP.push(g);OP.push(o)}
+ const M=3000,tn=new Float64Array(M),tg=new Float64Array(M),to=new Float64Array(M);for(let j=0;j<M;j++){let n=0,g=p.S0,o=p.x0;for(let i=0;i<NS;i++){n+=Math.random()<pr?1:0;g*=Math.exp(gd+gs*randn());o=p.m+(o-p.m)*e+su*randn()}tn[j]=n;tg[j]=g;to[j]=o}
+ PS={p,NP,GP,OP,tn,tg,to};drawProc()}
+function drawProc(){const {p,NP,GP,OP,tn,tg,to}=PS,T=p.T,z=1.96;
+ pathChart('c1',{T,paths:NP,zero:1,col:'var(--c2)',mean:t=>p.lam*t,band:t=>[Math.max(0,p.lam*t-z*Math.sqrt(p.lam*t)),p.lam*t+z*Math.sqrt(p.lam*t)]});
+ pathChart('c2',{T,paths:GP,log:p.log,col:'var(--c3)',mean:t=>p.S0*Math.exp(p.mu*t),band:t=>[p.S0*Math.exp((p.mu-p.sg*p.sg/2)*t-z*p.sg*Math.sqrt(t)),p.S0*Math.exp((p.mu-p.sg*p.sg/2)*t+z*p.sg*Math.sqrt(t))]});
+ const ov=t=>p.so*p.so*(1-Math.exp(-2*p.th*t))/(2*p.th),om=t=>p.m+(p.x0-p.m)*Math.exp(-p.th*t);
+ pathChart('c3',{T,paths:OP,col:'var(--c4)',mean:om,band:t=>[om(t)-z*Math.sqrt(ov(t)),om(t)+z*Math.sqrt(ov(t))]});
+ const W=470,H=250,ml=46,mr=10,mt=10,mb=28,a=NP[0].map((v,i)=>i?v/(p.lam*i*T/NS):1),b=GP[0].map(v=>v/p.S0),c=OP[0].map(v=>v/p.m),all=[...b,...c,...a.slice(5)],lo=Math.min(...all,0),hi=Math.max(...all),X=t=>ml+t/T*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Comparison"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" rx="10" fill="var(--card)" stroke="var(--bd)"/>`;ticks(lo,hi,5).forEach(v=>s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)" stroke-width=".7"/><text x="${ml-5}" y="${Y(v)+3}" text-anchor="end">${+v.toFixed(2)}</text>`);ticks(0,T,Math.min(T,5)).forEach(t=>s+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle">${t}</text>`);
+ const line=(arr,c,from)=>`<path d="${arr.map((v,i)=>i<from?'':(i===from?'M':'L')+X(i*T/NS)+' '+Y(v)).join('')}" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+ s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--mut)" stroke-dasharray="4 4"/>`+line(a,'var(--c2)',5)+line(b,'var(--c3)',0)+line(c,'var(--c4)',0);$('c4').innerHTML=s+'</svg>';
+ const lm=Math.log(p.S0)+(p.mu-p.sg*p.sg/2)*T,ls=p.sg*Math.sqrt(T),mu=p.lam*T,mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+ const pm=[];let q=Math.exp(-mu);const Kc=Math.max(...tn,Math.ceil(mu+4*Math.sqrt(mu)))+1,cnt=new Array(Kc+1).fill(0);for(const v of tn)cnt[v]++;for(let k=0;k<=Kc;k++){pm.push(3000*q);q*=mu/(k+1)}
+ $('h1').innerHTML=pmfBars(cnt,null,pm,300);
+ const gq=(pq)=>Math.exp(lm+ls*pq);const ghi=Math.max(...[...tg].sort((x,y)=>x-y).slice(0,Math.floor(3000*.995)))*1.02;$('h2').innerHTML=histo(tg,0,ghi,34,x=>x<=0?0:Phi((Math.log(x)-lm)/ls),30);
+ const om_=om(T),os_=Math.sqrt(ov(T));$('h3').innerHTML=histo(to,om_-4*os_,om_+4*os_,34,x=>Phi((x-om_)/os_),310);
+ $('tt').innerHTML=`<tr><th>At time T = ${T}</th><th>Empirical mean</th><th>Theoretical mean</th><th>Empirical variance</th><th>Theoretical variance</th></tr>
+ <tr><td>Poisson N(T)</td><td class="h">${fx(mean(tn))}</td><td class="h">λT = ${fx(mu)}</td><td class="h">${fx(vr(tn))}</td><td class="h">λT = ${fx(mu)}</td></tr>
+ <tr><td>GBM S(T)</td><td class="h">${fx(mean(tg))}</td><td class="h">S₀e^{μT} = ${fx(p.S0*Math.exp(p.mu*T))}</td><td class="h">${fx(vr(tg))}</td><td class="h">${fx(p.S0**2*Math.exp(2*p.mu*T)*(Math.exp(p.sg*p.sg*T)-1))}</td></tr>
+ <tr><td>GBM median</td><td class="h">${fx([...tg].sort((x,y)=>x-y)[1500])}</td><td class="h">S₀e^{(μ−σ²/2)T} = ${fx(Math.exp(lm))}</td><td class="h" colspan="2">mean &gt; median: right-skewed</td></tr>
+ <tr><td>OU X(T)</td><td class="h">${fx(mean(to))}</td><td class="h">${fx(om_)}</td><td class="h">${fx(vr(to))}</td><td class="h">${fx(os_*os_)} (limit σ²/2θ = ${fx(p.so**2/(2*p.th))})</td></tr>`}
+['pT','pk','pl','gm','gs','ox','ot','os'].forEach(i=>{$(i).oninput=()=>{PS?null:0;simProc()}});['pc','gl'].forEach(i=>$(i).onchange=simProc);$('pn').onclick=simProc;
+/* ======================= Part 2 ======================= */
+const lbin=(n,x,p)=>lgamma(n+1)-lgamma(x+1)-lgamma(n-x+1)+x*Math.log(p)+(n-x)*Math.log(1-p);
+const poisPmf=(x,l)=>Math.exp(-l+x*Math.log(l)-lgamma(x+1));
+function tvStats(n,l1,l2){const M=Math.min(Math.ceil(l1+l2+12*Math.sqrt(l1+l2)+20),70),p1=l1/n,p2=l2/n;let t1=0;for(let x=0;x<=Math.max(M,60);x++)t1+=Math.abs((x<=n?Math.exp(lbin(n,x,p1)):0)-poisPmf(x,l1));t1/=2;
+ let t2=0;const m0=Math.max(1,1-p1-p2);for(let x=0;x<=M;x++)for(let y=0;y<=M;y++){let P=0;if(x+y<=n)P=Math.exp(lgamma(n+1)-lgamma(x+1)-lgamma(y+1)-lgamma(n-x-y+1)+x*Math.log(p1)+y*Math.log(p2)+(n-x-y)*Math.log(1-p1-p2));t2+=Math.abs(P-poisPmf(x,l1)*poisPmf(y,l2))}return[t1,t2/2]}
+function mulSim(){const l1=+$('l1').value,l2=+$('l2').value,n=+$('nn').value;$('l1v').textContent=l1;$('l2v').textContent=l2;if(n<=l1+l2){$('mt').innerHTML='<tr><td>n must be larger than λ₁ + λ₂.</td></tr>';return}
+ const p1=l1/n,p2=l2/n,m=3000,c1=[],c2=[];for(let j=0;j<m;j++){let a=0,b=0;for(let i=0;i<n;i++){const u=Math.random();if(u<p1)a++;else if(u<p1+p2)b++}c1.push(a);c2.push(b)}
+ const K=Math.max(...c1,Math.ceil(l1+4*Math.sqrt(l1)))+1,emp=new Array(K+1).fill(0);for(const v of c1)emp[v]++;const ex=[],po=[];for(let k=0;k<=K;k++){ex.push(k<=n?m*Math.exp(lbin(n,k,p1)):0);po.push(m*poisPmf(k,l1))}
+ $('mh').innerHTML=pmfBars(emp,ex,po,330)+`<div class="lg"><span><i class="sw" style="background:hsl(40 75% 58%)"></i>simulation</span><span><i class="sw" style="background:var(--fg)"></i>Binomial(n, λ₁/n)</span><span><i class="sw" style="border:2px solid var(--c1);background:none"></i>Poisson(λ₁)</span></div>`;
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,mx=mean(c1),my=mean(c2);let sxy=0,sxx=0,syy=0;for(let i=0;i<m;i++){sxy+=(c1[i]-mx)*(c2[i]-my);sxx+=(c1[i]-mx)**2;syy+=(c2[i]-my)**2}
+ $('mt').innerHTML=`<tr><th>n = ${n}</th><th>Simulated</th><th>Multinomial theory</th><th>Poisson limit</th></tr><tr><td>E[X₁]</td><td class="h">${fx(mx)}</td><td class="h">${l1}</td><td class="h">${l1}</td></tr><tr><td>Var(X₁)</td><td class="h">${fx(sxx/(m-1))}</td><td class="h">λ₁(1 − λ₁/n) = ${fx(l1*(1-p1))}</td><td class="h">λ₁ = ${l1}</td></tr><tr><td>Cov(X₁, X₂)</td><td class="h">${fx(sxy/(m-1))}</td><td class="h">−λ₁λ₂/n = ${fx(-l1*l2/n)}</td><td class="h">0 (independent)</td></tr><tr><td>Correlation</td><td class="h">${fx(sxy/Math.sqrt(sxx*syy))}</td><td class="h">${fx(-Math.sqrt(p1*p2/((1-p1)*(1-p2))))}</td><td class="h">0</td></tr>`;tvPlot(l1,l2)}
+function tvPlot(l1,l2){const ns=[8,10,20,50,100,200,500,1000,2000,5000,10000].filter(n=>n>l1+l2+1),R=ns.map(n=>[n,...tvStats(n,l1,l2)]);
+ $('tv').innerHTML=llchart([{c:'var(--c1)',pts:R.map(r=>[r[0],r[1]])},{c:'var(--c4)',pts:R.map(r=>[r[0],r[2]])},{c:'var(--mut)',d:1,pts:R.map(r=>[r[0],l1*l1/r[0]])}],{xt:[10,100,1000,10000],xl:'n (log scale)',fl:1e-6});
+ $('tvt').innerHTML=`<tr><th>n</th><th>TV for X₁</th><th>TV for (X₁, X₂)</th><th>Le Cam bound λ₁²/n</th><th>n × TV(X₁)</th></tr>`+R.map(r=>`<tr><td>${r[0]}</td><td class="h">${fx(r[1])}</td><td class="h">${fx(r[2])}</td><td class="h">${fx(l1*l1/r[0])}</td><td class="h">${fx(r[0]*r[1])}</td></tr>`).join('')}
+['l1','l2'].forEach(i=>$(i).oninput=()=>{$(i+'v').textContent=$(i).value;});['l1','l2','nn'].forEach(i=>$(i).onchange=mulSim);$('mr').onclick=mulSim;
+/* ======================= Part 3 ======================= */
+const sqr=Math.sqrt,PS_=(k,l)=>{let s=0,p=Math.exp(-l);for(let i=0;i<k;i++){s+=p;p*=l/(i+1)}return s};
+const DIS={
+ exp:{mu:1,sd:1,nn:'X ~ Exponential(1)',mk:a=>a<=0?1:Math.exp(-a),ch:k=>Math.exp(-(1+k))+(k<1?1-Math.exp(-(1-k)):0),draw:()=>-Math.log(1-Math.random())},
+ unif:{mu:.5,sd:1/sqr(12),nn:'X ~ Uniform(0, 1)',mk:a=>a<=0?1:a>1?0:1-a,ch:k=>Math.max(0,1-2*k/sqr(12)),draw:()=>Math.random()},
+ norm:{mu:0,sd:1,mkmu:sqr(2/Math.PI),nn:'|Z| for Z ~ N(0, 1)',mk:a=>erfc(a/sqr(2)),ch:k=>erfc(k/sqr(2)),draw:()=>randn(),mkd:()=>Math.abs(randn())},
+ pois:{mu:3,sd:sqr(3),nn:'X ~ Poisson(3)',mk:a=>a<=0?1:1-PS_(Math.ceil(a),3),ch:k=>{const lo=3-k*sqr(3),hi=3+k*sqr(3);let s=0,p=Math.exp(-3);for(let i=0;i<200;i++){if(i<=lo+1e-12||i>=hi-1e-12)s+=p;p*=3/(i+1)}return s},draw:()=>{const L=Math.exp(-3);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}},
+ par:{mu:1.5,sd:sqr(.75),nn:'X ~ Pareto(3, 1)',mk:a=>a<=1?1:a**-3,ch:k=>(1.5+k*sqr(.75))**-3,draw:()=>(1-Math.random())**(-1/3)},
+ ext:{mu:1,sd:1,chmu:0,nn:'two-point law for Markov (a₀ = 4, p = ¼); three-point law for Chebyshev',mk:a=>a<=0?1:a<=4?.25:0,ch:k=>k<=2?.25:0,draw:()=>Math.random()<.25?4:0,chd:()=>{const u=Math.random();return u<.125?-2:u<.25?2:0}}};
+function ineq(){const d=DIS[$('dd').value],mm=d.mkmu||d.mu,cs=[1,1.5,2,3,4,5,6],ks=[1,1.5,2,3,4,5],mk=cs.map(c=>[c,d.mk(c*mm),1/c]),ch=ks.map(k=>[k,d.ch(k),1/(k*k)]),W=1e-9;
+ $('m1').innerHTML=llchart([{c:'var(--c2)',pts:mk.map(r=>[r[0],Math.max(r[1],W)])},{c:'var(--c3)',d:1,pts:mk.map(r=>[r[0],Math.min(1,r[2])])}],{xt:[1,2,4,6],xl:'c (threshold a = c·E[X])',fl:1e-5});
+ $('m2').innerHTML=llchart([{c:'var(--c2)',pts:ch.map(r=>[r[0],Math.max(r[1],W)])},{c:'var(--c3)',d:1,pts:ch.map(r=>[r[0],Math.min(1,r[2])])}],{xt:[1,2,3,5],xl:'k (threshold kσ)',fl:1e-5});
+ $('t1').innerHTML=`<tr><th>Markov for ${d.nn.split(';')[0]}</th><th>P(X ≥ c·E[X])</th><th>Bound 1/c</th></tr>`+mk.map(r=>`<tr><td>c = ${r[0]}</td><td class="h">${fx(r[1],3)}</td><td class="h">${fx(Math.min(1,r[2]),3)}</td></tr>`).join('');
+ $('t2').innerHTML=`<tr><th>Chebyshev (μ = ${fx(d.chmu??d.mu,3)}, σ = ${fx(d.sd,3)})</th><th>P(|X − μ| ≥ kσ)</th><th>Bound 1/k²</th></tr>`+ch.map(r=>`<tr><td>k = ${r[0]}</td><td class="h">${fx(r[1],3)}</td><td class="h">${fx(Math.min(1,r[2]),3)}</td></tr>`).join('');$('mco').hidden=true}
+function check(){const d=DIS[$('dd').value],N=200000,mm=d.mkmu||d.mu;let a2=0,a3=0,c2=0,c3=0;const dm=d.mkd||d.draw,dc=d.chd||d.draw;for(let i=0;i<N;i++){const x=dm();if(x>=2*mm)a2++;if(x>=3*mm)a3++;const y=dc(),cm=d.chmu??d.mu;if(Math.abs(y-cm)>=2*d.sd-1e-12)c2++;if(Math.abs(y-cm)>=3*d.sd-1e-12)c3++}
+ $('mco').hidden=false;$('mco').innerHTML=`<b>${N} simulated draws.</b> Markov: P(X ≥ 2E[X]) ≈ ${(a2/N).toFixed(4)} (exact ${fx(d.mk(2*mm),3)}, bound 0.5000); P(X ≥ 3E[X]) ≈ ${(a3/N).toFixed(4)} (bound 0.3333).<br>Chebyshev: P(|X − μ| ≥ 2σ) ≈ ${(c2/N).toFixed(4)} (bound 0.2500); P(|X − μ| ≥ 3σ) ≈ ${(c3/N).toFixed(4)} (bound 0.1111).`}
+$('dd').onchange=ineq;$('mc').onclick=check;
+/* ---------- home previews ---------- */
+function prev(){let seed=9;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},rn=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
+ let s='<svg viewBox="0 0 300 80" preserveAspectRatio="none">';for(let j=0;j<3;j++){let g=40,o=40,n=70,dg='',dd='',dn='';for(let i=0;i<=60;i++){const x=10+i*4.7;dg+=(i?'L':'M')+x+' '+(70-g*.55);dd+=(i?'L':'M')+x+' '+(70-o*.55);g*=Math.exp(.012+.07*rn());o+=.15*(55-o)+3.2*rn();dn+=(i?'L':'M')+x+' '+n;if(r()<.08)n-=6}
+ s+=`<path d="${dg}" fill="none" stroke="#fff" stroke-width="2.2" opacity=".9"/><path d="${dd}" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`}$('pv1').innerHTML=s+'</svg>';
+ let b='<svg viewBox="0 0 300 80" preserveAspectRatio="none">';const pm=[];for(let k=0;k<10;k++)pm.push(poisPmf(k,3));pm.forEach((v,k)=>{b+=`<rect x="${14+k*28}" y="${74-v*190}" width="22" height="${v*190}" rx="3" fill="#fff" opacity=".35"/><circle cx="${25+k*28}" cy="${74-v*190}" r="4.5" fill="none" stroke="#fff" stroke-width="2.5"/>`});$('pv2').innerHTML=b+'</svg>';
+ let c='M10 10',d='M10 70';for(let i=0;i<=60;i++){const k=1+i*5/60;c+=`L${10+i*4.7} ${70-Math.min(1,1/(k*k))*60}`;d+=`L${10+i*4.7} ${70-Math.min(1,2*(1-Phi(k)))*60}`}$('pv3').innerHTML=`<svg viewBox="0 0 300 80" preserveAspectRatio="none"><path d="${c}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3.2"/></svg>`}
+route();prev();simProc();mulSim();ineq();
+</script></main></body></html>
