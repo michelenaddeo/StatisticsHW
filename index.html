@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics — Michele Naddeo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#e9ecf5;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 15% -10%,#2b3a7a 0%,transparent 60%),
+             radial-gradient(900px 500px at 110% 20%,#5a2a6e 0%,transparent 55%),#0d1020;
+  background-attachment:fixed;display:flex;justify-content:center;padding:64px 18px}
+.wrap{width:100%;max-width:640px}
+header{text-align:center;margin-bottom:36px}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#aab4e8;
+  padding:5px 12px;border:1px solid rgba(170,180,232,.3);border-radius:99px;margin-bottom:16px}
+h1{margin:0;font:800 3rem/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.02em;
+  background:linear-gradient(90deg,#fff,#b9c4ff 60%,#e3b6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:10px 0 0;color:#9aa3c7}
+.list{display:flex;flex-direction:column;gap:12px}
+.list a{display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:16px;text-decoration:none;color:inherit;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.list a:hover{transform:translateY(-3px);background:rgba(255,255,255,.08);border-color:rgba(185,196,255,.45);box-shadow:0 12px 30px rgba(20,24,60,.5)}
+.n{flex:none;width:46px;font:700 1.35rem Georgia,serif;color:#b9c4ff;font-variant-numeric:tabular-nums}
+.t{flex:1;font-weight:500}
+.arr{flex:none;color:#6f79a8;transition:transform .18s ease,color .18s ease}
+.list a:hover .arr{transform:translateX(4px);color:#e3b6ff}
+.sec{margin:40px 0 14px;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#7f88b3;display:flex;align-items:center;gap:12px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(170,180,232,.35),transparent)}
+.thesis{display:block;padding:26px 24px;border-radius:20px;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,#4f5bd5 0%,#8a4fd1 55%,#c4508f 100%);box-shadow:0 16px 40px rgba(90,60,180,.35);
+  transition:transform .18s ease,box-shadow .18s ease}
+.thesis:hover{transform:translateY(-3px);box-shadow:0 22px 50px rgba(90,60,180,.5)}
+.thesis small{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.thesis strong{display:block;font:700 1.45rem/1.2 Georgia,serif}
+.thesis span{display:inline-block;margin-top:14px;font-size:.88rem;font-weight:600;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.18)}
+footer{text-align:center;margin-top:44px;font-size:.8rem;color:#6f79a8}
+@media (max-width:520px){h1{font-size:2.3rem}.n{width:36px;font-size:1.15rem}.list a{padding:14px 16px;gap:12px}}
+</style></head>
+<body><div class="wrap">
+<header>
+  <span class="tag">MSc Cybersecurity · Sapienza</span>
+  <h1>Statistics</h1>
+  <p class="sub">Michele Naddeo · A.Y. 2026/2027</p>
+</header>
+
+<div class="sec">Final thesis</div>
+<a class="thesis" href="THESIS.html">
+  <small>Thesis · PDF</small>
+  <strong>Detecting DDoS Attacks with Statistics</strong>
+  <span>Read the thesis →</span>
+</a>
+
+<div class="sec">Homework</div>
+<nav class="list">
+  <a href="HMWK_1.html"><span class="n">01</span><span class="t">Private key to public key on a toy elliptic curve</span><span class="arr">→</span></a>
+  <a href="HMWK_2.html"><span class="n">02</span><span class="t">From wallet seed to Ethereum address</span><span class="arr">→</span></a>
+  <a href="HMWK_2A.html"><span class="n">2A</span><span class="t">Toy ECC and the Caesar cipher</span><span class="arr">→</span></a>
+  <a href="HMWK_3.html"><span class="n">03</span><span class="t">Law of large numbers and central limit theorem</span><span class="arr">→</span></a>
+  <a href="HMWK_4.html"><span class="n">04</span><span class="t">Welford recurrences and sampling statistics</span><span class="arr">→</span></a>
+  <a href="HMWK_5.html"><span class="n">05</span><span class="t">Riemann and Lebesgue integration, normal CDF</span><span class="arr">→</span></a>
+  <a href="HMWK_6.html"><span class="n">06</span><span class="t">Statistical independence and the χ² test</span><span class="arr">→</span></a>
+  <a href="HMWK_7.html"><span class="n">07</span><span class="t">Modes of convergence and Bayesian inference</span><span class="arr">→</span></a>
+  <a href="HMWK_8.html"><span class="n">08</span><span class="t">Correlation and regression</span><span class="arr">→</span></a>
+  <a href="HMWK_9.html"><span class="n">09</span><span class="t">Poisson process, parabolic regression, Cauchy–Schwarz</span><span class="arr">→</span></a>
+  <a href="HMWK_10.html"><span class="n">10</span><span class="t">Stochastic processes, Poisson limit, tail inequalities</span><span class="arr">→</span></a>
+</nav>
+
+<footer>Statistics · Prof. Tommaso Gastaldi</footer>
+</div></body></html>
